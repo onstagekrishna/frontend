@@ -172,7 +172,7 @@ const productBrands = [
   },
   {
     name: "Mantic",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/mantic_logo_shopify_1.webp",
+    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/1709797456_1.png",
   },
   {
     name: "Brand Extra 2",

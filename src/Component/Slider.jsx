@@ -9,7 +9,7 @@ export default function Slider() {
   const slides = [
     {
       id: 1,
-      product_id:46,
+      product_id:7011,
       desktop:
         "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/turbo%20pro.jpg.jpeg",
       mobile:
@@ -18,7 +18,7 @@ export default function Slider() {
 
     {
       id: 2,
-      product_id:26,
+      product_id:7012,
       desktop:
         "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/MPC%20Key%2037%20G2/MPC%20One%20Gen.jpeg",
       mobile:
@@ -26,7 +26,7 @@ export default function Slider() {
     },
     {
       id: 3,
-      product_id:27,
+      product_id:7013,
       desktop:
         "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/MPC%20Key%2037%20G2/WhatsApp%20Image%202026-07-02%20at%206.02.19%20PM.jpeg",
       mobile:
@@ -34,7 +34,7 @@ export default function Slider() {
     },
     {
       id: 4,
-      product_id:648,
+      product_id:7014,
       desktop:
         "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/numark%20party%20mix%20iii.jpg%20(1).jpeg",
       mobile:
@@ -42,7 +42,7 @@ export default function Slider() {
     },
     {
       id: 5,
-      product_id:647,
+      product_id:7015,
       desktop:
         "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/mixtrack%20go.jpg.jpeg",
       mobile:
