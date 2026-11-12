@@ -1,56 +1,177 @@
-import "./style.css";
+import React from "react";
 import { useNavigate } from "react-router-dom";
+import { FaArrowRight } from "react-icons/fa";
+import "./Style.css";
+import "./ProductCatogeries.css";
 
 const categories = [
-  { name: "Drums & Drum Accessories", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/drum-set-dark-room-with-beautiful-lighting-snare-drum-cymbals-bass-drum%20(1).jpg" },
-  { name: "Effects & Pedals", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/audio_interfaces_and_mixers.jpg" },
-  { name: "Accessories", image: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/accessories.jpg.jpeg" },
-  { name: "Ukuleles", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/guitar-with-cap-sunglasses-shore-near-water.jpg" },
-  { name: "Guitars", image: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/WhatsApp%20Image%202026-05-18%20at%204.59.13%20PM.jpeg" },
-  { name: "Piano & Keyboards", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/musical-keyboard-tablet-dark-room-music-production.jpg" },
-  { name: "Pro Audio & Studio", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/digital-mixer-recording-studio-with-computer-recording-music-concept-creativity-show-business-space-text.jpg" },
-  { name: "Amplifiers", image: "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/square-music-speaker-metallic-mesh-texture-closeup.jpg" },
+  {
+    id: "01",
+    name: "Guitars",
+    subtitle: "Find Your Sound",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Guitars%20Under%20Warm%20Studio%20Lights.png",
+    className: "category-featured category-guitars",
+  },
+  {
+    id: "02",
+    name: "Drums and Drum Accessories",
+    subtitle: "Feel The Rhythm",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Cinematic%20Drum%20Studio%20Rehearsal%20Room.png",
+    className: "category-featured category-drums",
+  },
+  {
+    id: "03",
+    name: "Studio & Pro Audio",
+    subtitle: "Create Without Limits",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Cinematic%20Music%20Production%20Studio%20Setup.png",
+  },
+  {
+    id: "04",
+    name: "Keyboards",
+    subtitle: "Every Note Matters",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Tiered%20Keyboards%20in%20a%20Cozy%20Studio.png",
+  },
+  {
+    id: "05",
+    name: "Accessories",
+    subtitle: "Complete Your Setup",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Ernie%20Ball%20Guitar%20Gear%20Showcase.png",
+  },
+  {
+    id: "06",
+    name: "Effects & Pedals",
+    subtitle: "Shape Your Sound",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Cinematic%20Guitar%20Pedalboard%20Studio%20Setup.png",
+  },
+  {
+    id: "07",
+    name: "Ukuleles",
+    subtitle: "Small Instrument, Big Sound",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Five%20Boho%20Ukuleles%20in%20a%20Warm%20Studio.png",
+  },
+  {
+    id: "08",
+    name: "Amplifiers",
+    subtitle: "Turn It Up",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Warm%20Fender%20Amplifier%20Studio%20Display.png",
+  },
+  {
+    id: "09",
+    name: "Harmonica",
+    subtitle: "Small Instrument, Big Sound",
+    image:
+      "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/harmonica.png",
+  },
 ];
 
-export default function OurCategories() {
+const ProductCatogeries = () => {
   const navigate = useNavigate();
 
-  const handleClick = (categoryName) => {
-    navigate(`/category?type=${encodeURIComponent(categoryName)}&page=1`);
-    console.log(categoryName)
+  const handleCategoryClick = (name) => {
+    const categoryMap = {
+      "Drums and Drum Accessories": "Drums & Drum Accessories",
+      "Studio & Pro Audio": "Pro Audio & Studio",
+      Keyboards: "Piano & Keyboards",
+    };
+
+    const categoryType = categoryMap[name] || name;
+
+    navigate(
+      `/category?type=${encodeURIComponent(categoryType)}&page=1`
+    );
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
   return (
-    <section className="category-section">
-      <div className="container">
-      <div className="category-heading-wrapper">
-        <h2 className="category-heading">OUR CATEGORIES</h2>
-        <p className="category-tagline">
-          Explore the world of live performances, events, and unforgettable moments.
-        </p>
-      </div>
+    <section className="pro-categories">
+      <div className="container pro-categories-container">
+        <div className="pro-categories-heading">
+          <div className="pro-heading-left">
+            <span className="pro-eyebrow">
+              <span className="pro-eyebrow-line"></span>
+              EXPLORE OUR COLLECTION
+            </span>
 
-      <div className="category-container">
-        {categories.map((item, index) => (
-          <div
-            key={index}
-            className={`category-card card-${index}`}
-            onClick={() => handleClick(item.name)}
-            style={{ cursor: "pointer" }}
-          >
-            <img
-              src={item.image}
-              alt={item.name}
-              loading="lazy"
-              onLoad={(e) => e.target.classList.add("loaded")}
-            />
-            <div className="overlay">
-              <h3>{item.name}</h3>
-            </div>
+            <h2>
+              Find Your
+              <br />
+              <span>Perfect Sound.</span>
+            </h2>
           </div>
-        ))}
-      </div>
+
+          <div className="pro-heading-right">
+            <p>
+              From your first instrument to a professional studio setup,
+              discover the gear that brings your music to life.
+            </p>
+
+            <span className="pro-category-count">
+              09 COLLECTIONS <span>/</span> ONE DESTINATION
+            </span>
+          </div>
+        </div>
+
+        <div className="pro-category-grid">
+          {categories.map((category) => (
+            <button
+              type="button"
+              className={`pro-category-card ${category.className || ""}`}
+              key={category.id}
+              onClick={() => handleCategoryClick(category.name)}
+              aria-label={`Explore ${category.name}`}
+            >
+              <img
+                className="pro-category-image"
+                src={category.image}
+                alt={category.name}
+                loading="lazy"
+              />
+
+              <span className="pro-category-overlay"></span>
+
+              <span className="pro-card-top">
+                <span className="pro-category-number">
+                  {category.id}
+                </span>
+
+                <span className="pro-card-arrow">
+                  <FaArrowRight />
+                </span>
+              </span>
+
+              <span className="pro-card-content">
+                <span className="pro-category-subtitle">
+                  {category.subtitle}
+                </span>
+
+                <span className="pro-category-name">
+                  {category.name}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="pro-categories-footer">
+          <span>MADE FOR THE LOVE OF MUSIC</span>
+          <span className="pro-footer-line"></span>
+          <span>DISCOVER. PLAY. CREATE.</span>
+        </div>
       </div>
     </section>
   );
-}
+};
+
+export default ProductCatogeries;

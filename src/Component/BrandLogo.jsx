@@ -1,5 +1,7 @@
+
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import "./BrandLogo.css";
 
 const brandCards = [
   {
@@ -204,57 +206,53 @@ const brandCards = [
   },
 ];
 
+
 function BrandLogo() {
   const navigate = useNavigate();
 
   const handleBrandClick = (brandName) => {
-    navigate(
-      `/category?brand=${encodeURIComponent(brandName)}&page=1`
-    );
+    navigate(`/category?brand=${encodeURIComponent(brandName)}&page=1`);
   };
 
   return (
     <section className="os-brand-section">
-      <div className="container">
-        <div className="os-brand-container">
+      <div className="os-brand-container">
 
-          <div className="brand-heading-wrapper">
-            <h2 className="brand-heading">OUR BRANDS</h2>
+        <div className="os-brand-title-wrap">
+          <span className="os-brand-title-eyebrow">
+            COMPLETE YOUR SETUP
+          </span>
 
-            <p className="brand-tagline">
-              Discover trusted brands known for quality, innovation, and performance.
-            </p>
-          </div>
+          <h2 className="os-brand-main-title">
+            Our Brands
+          </h2>
 
-          <div className="os-brand-grid">
-            {brandCards.map((brand, index) => (
-              <div
-                className="os-brand-card"
-                key={`${brand.name}-${index}`}
-                onClick={() => handleBrandClick(brand.name)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleBrandClick(brand.name);
-                  }
+          <p className="os-brand-subtitle">
+            The little things that make a big difference.
+          </p>
+        </div>
+
+
+        <div className="os-brand-grid">
+          {brandCards.map((brand, index) => (
+            <button
+              type="button"
+              className="os-brand-card"
+              key={`${brand.name}-${index}`}
+              onClick={() => handleBrandClick(brand.name)}
+              aria-label={`View ${brand.name} products`}
+              title={`View ${brand.name} products`}
+            >
+              <img
+                src={brand.logo}
+                alt={`${brand.name} logo`}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.style.visibility = "hidden";
                 }}
-                style={{ cursor: "pointer" }}
-              >
-                <div className="os-brand-logo">
-                  <img
-                    src={brand.logo}
-                    alt={`${brand.name} logo`}
-                    loading="lazy"
-                  />
-                </div>
-
-                <span className="os-brand-small-line"></span>
-              </div>
-            ))}
-          </div>
-
+              />
+            </button>
+          ))}
         </div>
       </div>
     </section>
@@ -262,5 +260,3 @@ function BrandLogo() {
 }
 
 export default BrandLogo;
-
-

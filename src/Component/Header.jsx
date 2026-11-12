@@ -1,784 +1,891 @@
 
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  IoMdHeartEmpty,
-  IoMdPersonAdd,
-  IoMdArrowDropdown,
-} from "react-icons/io";
-import { IoCartOutline, IoPersonCircleSharp } from "react-icons/io5";
-import { FaBars, FaTimes, FaCartArrowDown } from "react-icons/fa";
-import { CgProfile } from "react-icons/cg";
-import { IoIosLogOut } from "react-icons/io";
-import { IoSearchOutline } from "react-icons/io5";
-import { MdDashboard } from "react-icons/md";
-import { FaLocationDot } from "react-icons/fa6";
-import { IoMailOutline, IoCallOutline } from "react-icons/io5";
+  FaHeart,
+  FaShoppingCart,
+  FaRegUser,
+  FaSearch,
+  FaBars,
+  FaTimes,
+  FaChevronDown,
+  FaHome,
+  FaMapMarkerAlt,
+  FaClock,
+  FaEnvelope,
+  FaPhoneAlt,
+  FaArrowRight,
+  FaClipboardList,
+  FaTachometerAlt,
+  FaSignOutAlt,
+} from "react-icons/fa";
+import "./Header.css";
+import "./SearchBarAdvanced.css";
 
-import logo1 from "../image/logo/logo.png";
-import { useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import SearchBar from "./SearchBar";
-import { logoutUser } from "../Redux/Slices/AuthSlice";
+const LOGO =
+  "https://res.cloudinary.com/dfilhi9ku/image/upload/v1758099093/Onstage-Logo-2019-2_2_hdpqa0.png";
 
-const productBrands = [
+const CATEGORIES = [
   {
-    name: "Cordoba",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/0_Logo_Cordoba_Blue%2BCordoba%2Bwith%2BArches-large.png",
+    name: "Guitars",
+    items: [
+      "Electric Guitars",
+      "Acoustic Guitars",
+      "Classical Guitars",
+      "Bass Guitars",
+      "Semi Acoustic Guitars",
+      "Guitar Accessories",
+    ],
   },
-  {
-    name: "Fender",
-    logo: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/fender_logo.svg",
-  },
-  {
-    name: "Jackson",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/1280px-Jackson_guitars_logo.svg.png",
-  },
-  {
-    name: "Shure",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/1280px-Shure_Logo.svg.png",
-  },
-  {
-    name: "Alesis",
-    logo: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/images.png",
-  },
-  {
-    name: "Schecter",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/296-2962465_schecter-guitar-reasearch-schecter-guitar-research-logo.png",
-  },
-  {
-    name: "MUSEDO",
-    logo: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/Logo-brand-Musedo.jpg",
-  },
-  {
-    name: "Martin",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/800px-Martin_guitar_logo.png",
-  },
-  {
-    name: "Aria",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Aria_guitars_logo.png",
-  },
-  {
-    name: "Charvel",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Charvel_Guitars_Logo.png",
-  },
-  {
-    name: "Ernie Ball",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Ernie-Ball-Logo.png",
-  },
-  {
-    name: "Nux",
-    logo: "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/nux-logo-01.png",
-  },
-  {
-    name: "Line 6",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Line_6_logo.png",
-  },
-  {
-    name: "Ludwig",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Ludwig_logo.png",
-  },
-  {
-    name: "Music Man",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Music-Man-logo.png",
-  },
-  {
-    name: "Orangewood",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Orangewood_Logo_Primary_BK_1200x.png",
-  },
-  {
-    name: "Remo",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Remo.png",
-  },
-  {
-    name: "Rotosound",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/rotosound.png",
-  },
-  {
-    name: "Sabian",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Sabian_cymbals_logo.svg.png",
-  },
-  {
-    name: "Santana",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Santana.png",
-  },
-  {
-    name: "Slash",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/slash.jpg.jpeg",
-  },
-  {
-    name: "Sonor",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/Sonor_logo.png",
-  },
-  {
-    name: "Seymour Duncan",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/a86b256ceab02397aa5640056a2823eb.jpeg",
-  },
-  {
-    name: "Akai",
-    logo: "https://pub-545cabf104d34f849ccb8626338c8a89.r2.dev/akai-professional-vector-logo.png",
-  },
-  {
-    name: "Dean Markley",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/356-3566818_dean-markley-logo-png-transparent-dean-markley-logo.png",
-  },
-  {
-    name: "Gator",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/7b56f5-Gator_Logo.png",
-  },
-  {
-    name: "EMG",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/EMG%2C_Inc._Logo.svg.png",
-  },
-  {
-    name: "Cort",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/New_Cort_Logo_Black.png",
-  },
-  {
-    name: "Hohner",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/hohner-logo-png_seeklogo-353343.png",
-  },
-  {
-    name: "Pearl",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/pearl-logo-png-transparent.png",
-  },
-  {
-    name: "Pluto",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/pluto_logo.png",
-  },
-
-  // UPDATED YAMAHA LOGO
-  {
-    name: "Yamaha",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/images.png",
-  },
-
-  {
-    name: "Tama",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/tama-logo.png",
-  },
-  {
-    name: "DAddario",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/2b5af7_a431353b93b34fd2b2357ca832aaa19c~mv2.jpg.jpeg",
-  },
-  {
-    name: "Brand Extra",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/images%20(1).png",
-  },
-
-  // NEW BRANDS
-  {
-    name: "Ibanez",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Ibanez_guitars_logo.webp",
-  },
-  {
-    name: "Mantic",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/1709797456_1.png",
-  },
-  {
-    name: "Brand Extra 2",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/fo2_GslR_400x400.jpg",
-  },
-
-  // NEW MACKIE
-  {
-    name: "Mackie",
-    logo: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/Mackie-Brand.png",
-  },
-];
-
-const categories = [
   {
     name: "Drums & Drum Accessories",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/drum-set-dark-room-with-beautiful-lighting-snare-drum-cymbals-bass-drum%20(1).jpg",
+    items: [
+      "Acoustic Drums",
+      "Electronic Drums",
+      "Drum Hardware",
+      "Drum Sticks",
+      "Cymbals",
+      "Drum Accessories",
+    ],
   },
   {
     name: "Effects & Pedals",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/audio_interfaces_and_mixers.jpg",
+    items: [
+      "Distortion & Overdrive",
+      "Delay & Reverb",
+      "Modulation",
+      "Multi Effects",
+      "Pedal Boards",
+      "Pedal Accessories",
+    ],
   },
   {
     name: "Accessories",
-    image:
-      "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/accessories.jpg.jpeg",
+    items: [
+      "Guitar Accessories",
+      "Keyboard Accessories",
+      "Drum Accessories",
+      "Cables & Adapters",
+      "Stands",
+      "Strings",
+      "Cases & Bags",
+    ],
   },
   {
     name: "Ukuleles",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/guitar-with-cap-sunglasses-shore-near-water.jpg",
-  },
-  {
-    name: "Guitars",
-    image:
-      "https://pub-d5d786d675024a039884449faea17b9e.r2.dev/WhatsApp%20Image%202026-05-18%20at%204.59.13%20PM.jpeg",
+    items: [
+      "Soprano Ukuleles",
+      "Concert Ukuleles",
+      "Tenor Ukuleles",
+      "Baritone Ukuleles",
+      "Ukulele Accessories",
+    ],
   },
   {
     name: "Piano & Keyboards",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/musical-keyboard-tablet-dark-room-music-production.jpg",
+    items: [
+      "Digital Pianos",
+      "Keyboards",
+      "MIDI Keyboards",
+      "Synthesizers",
+      "Stage Pianos",
+      "Keyboard Accessories",
+    ],
   },
   {
-    name: "Pro Audio & Studio",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/digital-mixer-recording-studio-with-computer-recording-music-concept-creativity-show-business-space-text.jpg",
+    name: "Pro Audio & Studios",
+    items: [
+      "Audio Interfaces",
+      "Studio Monitors",
+      "Microphones",
+      "Headphones",
+      "Mixers",
+      "Studio Equipment",
+      "Recording Accessories",
+    ],
   },
   {
     name: "Amplifiers",
-    image:
-      "https://pub-2495b31388a64466968bc41b633cc28a.r2.dev/square-music-speaker-metallic-mesh-texture-closeup.jpg",
+    items: [
+      "Guitar Amplifiers",
+      "Bass Amplifiers",
+      "Keyboard Amplifiers",
+      "Acoustic Amplifiers",
+      "Combo Amplifiers",
+      "Amplifier Accessories",
+    ],
   },
 ];
 
-function Header() {
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const dropdownRef = useRef(null);
+const getCategoryHref = (parentCategory, subCategory = "") => {
+  const params = new URLSearchParams();
+  params.set("type", parentCategory);
+  if (subCategory) params.set("subCategory", subCategory);
+  params.set("page", "1");
+  return `/category?${params.toString()}`;
+};
 
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [mobileProductOpen, setMobileProductOpen] = useState(false);
-  const [current, setCurrent] = useState(0);
+const normalize = (value = "") =>
+  String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
-  const closeMobileAndNavigate = (path) => {
-    setMenuOpen(false);
-    setMobileProductOpen(false);
-    navigate(path);
+// Safely read a saved user from common auth/localStorage keys.
+function readSavedUser() {
+  if (typeof window === "undefined") return null;
+
+  const keys = ["user", "authUser", "currentUser", "userInfo", "auth", "signupData"];
+  for (const key of keys) {
+    try {
+      const raw = window.localStorage.getItem(key) || window.sessionStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      const candidate = parsed?.user || parsed?.data?.user || parsed?.data || parsed;
+      if (candidate && typeof candidate === "object") {
+        const name =
+          candidate.fullName || candidate.full_name || candidate.name ||
+          [candidate.firstName || candidate.first_name, candidate.lastName || candidate.last_name]
+            .filter(Boolean).join(" ");
+        if (name || candidate.email) return { ...candidate, name: name || candidate.email };
+      }
+    } catch {
+      // Ignore non-JSON storage values such as a standalone token.
+    }
+  }
+  return null;
+}
+
+function getDisplayName(user) {
+  if (!user) return "";
+  const rawName = String(
+    user.fullName || user.full_name || user.name ||
+    [user.firstName || user.first_name, user.lastName || user.last_name]
+      .filter(Boolean).join(" ") || user.username || ""
+  ).trim();
+  if (!rawName) return "";
+  const parts = rawName.split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return parts.join(" ");
+  return `${parts[0]} ${parts[parts.length - 1]}`;
+}
+
+function getInitials(user) {
+  const name = getDisplayName(user);
+  if (name) {
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  const email = String(user?.email || "").trim();
+  return email ? email.slice(0, 2).toUpperCase() : "U";
+}
+
+function SearchForm({ products = [] }) {
+  const [search, setSearch] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [apiProducts, setApiProducts] = useState([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const searchRef = useRef(null);
+  const cacheRef = useRef(new Map());
+  const requestRef = useRef(null);
+  const BASE_URL = "https://api.onstage.co.in/api/v1";
+
+  const getName = (p = {}) =>
+    p.name || p.title || p.productName || p.product_name ||
+    p.Product_Name || p.product_name || p.ProductName || "";
+  const getBrand = (p = {}) =>
+    p.brand || p.brandName || p.Brand_Name || p.brand_name || p.manufacturer || "";
+  const getId = (p = {}) =>
+    p._id || p.id || p.productId || p.product_id || p.Product_ID || p.sku || "";
+  const getPrice = (p = {}) =>
+    p.price ?? p.sale_price ?? p.selling_price ?? p.Product_Price ?? p.product_price;
+  const getImage = (p = {}) =>
+    p.image || p.image_url || p.product_image || p.Product_Image ||
+    p.thumbnail || p.images?.[0] || p.product_images?.[0] || "";
+
+  const editDistance = (a, b) => {
+    if (a === b) return 0;
+    if (!a) return b.length;
+    if (!b) return a.length;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(
+          cur[j - 1] + 1,
+          prev[j] + 1,
+          prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+        );
+      }
+      prev = cur;
+    }
+    return prev[b.length];
   };
 
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth > 768) {
-        setMenuOpen(false);
-        setMobileProductOpen(false);
-        setSearchOpen(false);
-      }
-    };
+  const rankedProducts = useMemo(() => {
+    const rawQuery = search.trim();
+    const q = normalize(rawQuery);
+    if (!q) return [];
 
-    window.addEventListener("resize", handleResize);
+    const unique = new Map();
+    [...apiProducts, ...products].forEach((p) => {
+      const key = String(getId(p) || getName(p));
+      if (key && !unique.has(key)) unique.set(key, p);
+    });
+
+    return [...unique.values()]
+      .map((product) => {
+        const name = normalize(getName(product));
+        const brand = normalize(getBrand(product));
+        const id = normalize(getId(product));
+        const category = normalize(
+          product.Product_Subcategory || product.subcategory ||
+          product.category || product.Category_Name || ""
+        );
+        const haystack = `${name} ${brand} ${id} ${category}`;
+        let score = 0;
+        if (name === q || brand === q || id === q) score = 100;
+        else if (brand.startsWith(q)) score = 90;
+        else if (name.startsWith(q)) score = 85;
+        else if (id.startsWith(q)) score = 82;
+        else if (haystack.includes(q)) score = 70;
+        else {
+          const words = `${getName(product)} ${getBrand(product)} ${getId(product)}`
+            .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+          const normalizedFields = [name, brand, id].filter(Boolean);
+          const candidates = [...words, ...normalizedFields];
+          const threshold = q.length >= 6 ? 2 : q.length >= 4 ? 1 : 0;
+          const distance = candidates.length
+            ? Math.min(...candidates.map((word) => editDistance(q, word)))
+            : Infinity;
+          if (threshold && distance <= threshold) score = 45 - distance;
+        }
+        return { product, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((item) => item.product);
+  }, [search, apiProducts, products]);
+
+  const categorySuggestions = useMemo(() => {
+    const q = normalize(search.trim());
+    if (!q) return [];
+    return CATEGORIES.flatMap((category) => {
+      const found = [];
+      if (normalize(category.name).includes(q)) {
+        found.push({ label: category.name, parent: "Category", href: getCategoryHref(category.name) });
+      }
+      category.items.forEach((item) => {
+        if (normalize(item).includes(q)) {
+          found.push({ label: item, parent: category.name, href: getCategoryHref(category.name, item) });
+        }
+      });
+      return found;
+    }).slice(0, 5);
+  }, [search]);
+
+  useEffect(() => {
+    const query = search.trim();
+    if (!query) {
+      setApiProducts([]);
+      setLoadingSuggestions(false);
+      if (requestRef.current) requestRef.current.abort();
+      return;
+    }
+
+    const cacheKey = normalize(query);
+    if (cacheRef.current.has(cacheKey)) {
+      setApiProducts(cacheRef.current.get(cacheKey));
+      return;
+    }
+
+    const controller = new AbortController();
+    requestRef.current?.abort();
+    requestRef.current = controller;
+    const timer = window.setTimeout(async () => {
+      setLoadingSuggestions(true);
+      try {
+        const readProducts = async (searchTerm) => {
+          const response = await fetch(
+            `${BASE_URL}/search-products?q=${encodeURIComponent(searchTerm)}`,
+            { signal: controller.signal }
+          );
+          if (!response.ok) return [];
+          const json = await response.json();
+          const rows = Array.isArray(json?.data) ? json.data :
+            Array.isArray(json?.products) ? json.products :
+            Array.isArray(json?.data?.products) ? json.data.products : [];
+          return rows;
+        };
+
+        let list = await readProducts(query);
+
+        // A typo such as "ymaha" may return no API results. Retry with the
+        // first character to get candidates, then rank them locally by edit distance.
+        if (!controller.signal.aborted && list.length === 0 && cacheKey.length >= 3) {
+          const fallbackKey = `${cacheKey}::first-letter`;
+          if (cacheRef.current.has(fallbackKey)) {
+            list = cacheRef.current.get(fallbackKey);
+          } else {
+            const fallbackList = await readProducts(query.trim()[0]);
+            list = fallbackList;
+            cacheRef.current.set(fallbackKey, fallbackList);
+          }
+        }
+
+        if (!controller.signal.aborted) {
+          cacheRef.current.set(cacheKey, list);
+          setApiProducts(list);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") console.error("Live search error:", error);
+      } finally {
+        if (!controller.signal.aborted) setLoadingSuggestions(false);
+      }
+    }, 180);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.clearTimeout(timer);
+      controller.abort();
     };
-  }, []);
+  }, [search]);
 
-  const userData = useSelector((state) => state.auth.user);
-  const cartItems = useSelector((state) => state.Cart?.items || []);
-  const wishlistItems = useSelector(
-    (state) => state.Wishlist?.items || []
-  );
+  const submitSearch = (event) => {
+    event?.preventDefault();
+    const query = search.trim();
+    if (!query) return;
+    setFocused(false);
+    searchRef.current?.blur();
+    window.location.href = `/search?q=${encodeURIComponent(query)}`;
+  };
 
-  const isAdmin = userData?.role?.toLowerCase() === "admin";
-  const isUser = userData?.role?.toLowerCase() === "user";
+  const allSuggestions = useMemo(() => {
+    const list = [];
+    categorySuggestions.forEach((item) => list.push({ type: "category", ...item }));
+    rankedProducts.forEach((product) => list.push({ type: "product", product }));
+    return list;
+  }, [categorySuggestions, rankedProducts]);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target)
-      ) {
-        setDropdownOpen(false);
+    setActiveIndex(-1);
+  }, [search]);
+
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setFocused(false);
+        setActiveIndex(-1);
+        searchRef.current?.blur();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
+  const openProduct = (product) => {
+    const id = getId(product);
+    const slug = product.slug || product.Slug || product.product_slug;
+    const name = getName(product);
+    setFocused(false);
+    window.location.href = slug
+      ? `/product/${slug}`
+      : id ? `/product/${id}` : `/search?q=${encodeURIComponent(name || search)}`;
+  };
+
+  return (
+    <div className="oh-search-wrap oh-search-advanced">
+      <form
+        className={`oh-search ${focused ? "is-focused" : ""}`}
+        onSubmit={submitSearch}
+        role="search"
+      >
+        <button type="submit" aria-label="Search products"><FaSearch /></button>
+        <input
+          ref={searchRef}
+          type="search"
+          value={search}
+          placeholder="Search brands, instruments, products..."
+          aria-label="Search products and categories"
+          aria-expanded={focused && Boolean(search.trim())}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onFocus={() => setFocused(true)}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" && allSuggestions.length) {
+              event.preventDefault();
+              setActiveIndex((index) => (index + 1) % allSuggestions.length);
+            } else if (event.key === "ArrowUp" && allSuggestions.length) {
+              event.preventDefault();
+              setActiveIndex((index) => index <= 0 ? allSuggestions.length - 1 : index - 1);
+            } else if (event.key === "Enter" && activeIndex >= 0) {
+              event.preventDefault();
+              const item = allSuggestions[activeIndex];
+              if (item?.type === "category") window.location.href = item.href;
+              else if (item?.product) openProduct(item.product);
+            } else if (event.key === "Escape") {
+              setFocused(false);
+            }
+          }}
+        />
+        {search && (
+          <button type="button" className="oh-search-clear" aria-label="Clear search"
+            onClick={() => { setSearch(""); setApiProducts([]); searchRef.current?.focus(); }}>
+            <FaTimes />
+          </button>
+        )}
+      </form>
+
+      {focused && search.trim() && (
+        <>
+          <button type="button" className="oh-search-dismiss" aria-label="Close suggestions"
+            onClick={() => setFocused(false)} />
+          <div className="oh-suggestions oh-suggestions-advanced">
+            {loadingSuggestions && <div className="oh-search-loading"><span /> Finding matching products…</div>}
+
+            {categorySuggestions.length > 0 && (
+              <section className="oh-suggestion-section">
+                <p className="oh-suggestion-heading">CATEGORIES</p>
+                {categorySuggestions.map((item) => (
+                  <a className="oh-suggestion-item" href={item.href}
+                    key={`${item.parent}-${item.label}`} onClick={() => setFocused(false)}>
+                    <span className="oh-suggestion-icon"><FaSearch /></span>
+                    <span className="oh-suggestion-copy"><strong>{item.label}</strong><small>{item.parent}</small></span>
+                    <FaArrowRight className="oh-suggestion-arrow" />
+                  </a>
+                ))}
+              </section>
+            )}
+
+            {rankedProducts.length > 0 && (
+              <section className="oh-suggestion-section">
+                <p className="oh-suggestion-heading">PRODUCTS & BRANDS</p>
+                {rankedProducts.map((product, index) => {
+                  const name = getName(product) || "View product";
+                  const brand = getBrand(product);
+                  const price = getPrice(product);
+                  const image = getImage(product);
+                  const id = getId(product);
+                  return (
+                    <button type="button"
+                      className={`oh-suggestion-item oh-product-suggestion ${allSuggestions.findIndex((x) => x.type === "product" && getId(x.product) === id) === activeIndex ? "is-active" : ""}`}
+                      key={id || `${name}-${index}`} onClick={() => openProduct(product)}>
+                      {image ? <img className="oh-suggestion-product-image" src={image} alt="" loading="lazy" /> :
+                        <span className="oh-suggestion-product-placeholder"><FaSearch /></span>}
+                      <span className="oh-suggestion-copy">
+                        <strong>{name}</strong>
+                        {brand && <small>{brand}</small>}
+                      </span>
+                      {price != null && price !== "" && <span className="oh-suggestion-price">₹{Number(price).toLocaleString("en-IN")}</span>}
+                    </button>
+                  );
+                })}
+              </section>
+            )}
+
+            {!categorySuggestions.length && !rankedProducts.length && !loadingSuggestions && (
+              <div className="oh-no-suggestions">
+                <FaSearch /><p>No exact match found</p>
+                <small>Try a brand, model number, SKU or a shorter spelling.</small>
+              </div>
+            )}
+
+            <button type="button" className="oh-search-all" onClick={() => submitSearch()}>
+              Search for &quot;{search.trim()}&quot; <FaArrowRight />
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function Header({
+  wishlistCount,
+  cartCount,
+  products = [],
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
+  const [currentUser, setCurrentUser] = useState(() => readSavedUser());
+  const [savedWishlistCount, setSavedWishlistCount] = useState(0);
+  const [savedCartCount, setSavedCartCount] = useState(0);
+  const [activeCategory, setActiveCategory] = useState(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setActiveCategory(null);
+  };
+
+  useEffect(() => {
+    const syncAuthAndCounts = () => {
+      setCurrentUser(readSavedUser());
+      try {
+        const wishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        const wishlistItems = Array.isArray(wishlist) ? wishlist : (wishlist?.items || []);
+        const cartItems = Array.isArray(cart) ? cart : (cart?.items || []);
+        setSavedWishlistCount(wishlistItems.length);
+        setSavedCartCount(cartItems.reduce((total, item) => total + Math.max(1, Number(item.quantity || item.qty || 1)), 0));
+      } catch {
+        setSavedWishlistCount(0);
+        setSavedCartCount(0);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    syncAuthAndCounts();
 
-    return () =>
-      document.removeEventListener("mousedown", handleClickOutside);
+    // The browser's "storage" event does not fire in the same tab that
+    // writes localStorage. Listen to app events and use a lightweight
+    // fallback sync so badges update without requiring a page refresh.
+    window.addEventListener("storage", syncAuthAndCounts);
+    window.addEventListener("auth-changed", syncAuthAndCounts);
+    window.addEventListener("wishlist-updated", syncAuthAndCounts);
+    window.addEventListener("cart-updated", syncAuthAndCounts);
+    window.addEventListener("user-updated", syncAuthAndCounts);
+    window.addEventListener("onstage-cart-updated", syncAuthAndCounts);
+    window.addEventListener("onstage-wishlist-updated", syncAuthAndCounts);
+
+    const syncInterval = window.setInterval(syncAuthAndCounts, 400);
+
+    return () => {
+      window.clearInterval(syncInterval);
+      window.removeEventListener("storage", syncAuthAndCounts);
+      window.removeEventListener("auth-changed", syncAuthAndCounts);
+      window.removeEventListener("wishlist-updated", syncAuthAndCounts);
+      window.removeEventListener("cart-updated", syncAuthAndCounts);
+      window.removeEventListener("user-updated", syncAuthAndCounts);
+      window.removeEventListener("onstage-cart-updated", syncAuthAndCounts);
+      window.removeEventListener("onstage-wishlist-updated", syncAuthAndCounts);
+    };
   }, []);
 
-  const topbarContent = (
-    <div className="topbar-content">
-      <div className="left">
-        <FaLocationDot /> Noida, Uttar Pradesh - 201301
-      </div>
-
-      <div className="right">
-        <span>
-          <IoMailOutline />
-          <a href="mailto:onstagesupport@gmail.com">
-            info.onstageindia@gmail.com
-          </a>
-        </span>
-
-        <span>
-          <IoCallOutline />
-          <a href="tel:+919717404450">+91 9717404450</a>
-        </span>
-      </div>
-    </div>
-  );
-
-  const messages = [
-    {
-      class: "orange-bar",
-      content: topbarContent,
-    },
-    {
-      class: "purple-bar",
-      content: topbarContent,
-    },
-  ];
+  const displayName = getDisplayName(currentUser);
+  const userRole = String(currentUser?.role || currentUser?.userRole || currentUser?.accountType || "").toLowerCase();
+  const isAdmin = userRole === "admin";
+  const isLoggedIn = Boolean(currentUser && (displayName || currentUser.token || currentUser.email)) ||
+    (typeof window !== "undefined" && Boolean(localStorage.getItem("token") || localStorage.getItem("accessToken")));
+  // The header reads the latest saved values directly, including when a
+  // count drops back to zero; this avoids stale parent props overriding it.
+  const shownWishlistCount = savedWishlistCount;
+  const shownCartCount = savedCartCount;
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent((prev) => (prev === 0 ? 1 : 0));
-    }, 3000);
-
-    return () => clearInterval(interval);
+    const handleOutsideClick = (event) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setAccountMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
-  const handleBrandClick = (brandName) => {
-    setMenuOpen(false);
-    setMobileProductOpen(false);
-
-    document.activeElement?.blur();
-
-    navigate(
-      `/category?brand=${encodeURIComponent(brandName)}&page=1`
-    );
-  };
-
-  const handleCategoryClick = (category) => {
-    setMenuOpen(false);
-    setMobileProductOpen(false);
-
-    navigate(
-      `/category?type=${encodeURIComponent(category)}&page=1`
-    );
+  const goToAccountPage = (path) => {
+    setAccountMenuOpen(false);
+    window.location.href = path;
   };
 
   const handleLogout = async () => {
+    setAccountMenuOpen(false);
     try {
       await fetch("https://api.onstage.co.in/api/v1/logout", {
         method: "POST",
         credentials: "include",
       });
-    } catch (err) {
-      console.error("Logout API Error:", err);
+    } catch (error) {
+      console.error("Logout API Error:", error);
     }
 
-    dispatch(logoutUser());
-
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("rzp_stored_checkout_id");
-
-    sessionStorage.clear();
-
-    setDropdownOpen(false);
-    setMenuOpen(false);
-
-    navigate("/login", { replace: true });
-
-    window.location.reload();
+    [
+      "token", "accessToken", "user", "authUser", "currentUser",
+      "userInfo", "auth", "signupData"
+    ].forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+    window.dispatchEvent(new Event("auth-changed"));
+    window.location.href = "/login";
   };
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") closeMenu();
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   return (
-    <>
-      {/* TOP BAR */}
-      <div className={`topbar ${messages[current].class}`}>
-        {messages[current].content}
+    <header className="onstage-header">
+      {/* TOP INFORMATION BAR */}
+      <div className="oh-topbar">
+        <div className="oh-container oh-topbar-inner">
+          <div className="oh-topbar-group">
+            <span>
+              <FaMapMarkerAlt />
+              Noida, Uttar Pradesh - 201301
+            </span>
+            <span>
+              <FaClock />
+              Mon-Sat: 10AM - 8PM
+            </span>
+          </div>
+
+          <div className="oh-topbar-group oh-topbar-contact">
+            <a href="mailto:info.onstageindia@gmail.com">
+              <FaEnvelope />
+              info.onstageindia@gmail.com
+            </a>
+            <a href="tel:+918447752663">
+              <FaPhoneAlt />
+              +91 9311759303 
+            </a>
+          </div>
+        </div>
       </div>
 
-      {/* NAVBAR */}
-      <header className="navbar">
-        <div className="nav-wrapper">
-
-          {/* DESKTOP LEFT */}
-          <div className="nav-left desktop-only">
-
-            <span onClick={() => navigate("/")}>
-              Home
-            </span>
-
-            <span onClick={() => navigate("/AboutUs")}>
-              About Us
-            </span>
-
-            {/* OUR BRANDS */}
-            <div className="os-products-menu">
-
-              <span className="os-products-trigger">
-                Our Brands <IoMdArrowDropdown />
-              </span>
-
-              <div className="os-products-mega">
-
-                {productBrands.map((brand, index) => (
-                  <button
-                    type="button"
-                    className="navbar-brand-logo-btn"
-                    key={`${brand.name}-${index}`}
-                    onClick={() => handleBrandClick(brand.name)}
-                    title={brand.name}
-                  >
-                    <img
-                      src={brand.logo}
-                      alt={brand.name}
-                      className="navbar-brand-logo"
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
-
-              </div>
-            </div>
-          </div>
-
-          {/* CENTER LOGO */}
-          <div
-            className="nav-center"
-            onClick={() => navigate("/")}
-          >
-            <img src={logo1} alt="logo" />
-          </div>
-
-          {/* DESKTOP RIGHT */}
-          <div className="nav-right desktop-only">
-
-            <div className="search-box">
-              <SearchBar />
-            </div>
-
-            {!isAdmin && (
-              <>
-                {/* WISHLIST */}
-                <div
-                  className="mobile-icon"
-                  onClick={() => navigate("/wishlist")}
-                >
-                  <IoMdHeartEmpty />
-
-                  {wishlistItems.length > 0 && (
-                    <span className="badge">
-                      {wishlistItems.length}
-                    </span>
-                  )}
-                </div>
-
-                {/* CART */}
-                <div
-                  className="mobile-icon"
-                  onClick={() => navigate("/cart")}
-                >
-                  <IoCartOutline />
-
-                  {cartItems.length > 0 && (
-                    <span className="badge">
-                      {cartItems.length}
-                    </span>
-                  )}
-                </div>
-              </>
-            )}
-
-            {/* USER */}
-            <div className="user-menu" ref={dropdownRef}>
-
-              <div
-                className="user-box"
-                onClick={() => {
-                  if (!userData) {
-                    navigate("/login");
-                  } else {
-                    setDropdownOpen(!dropdownOpen);
-                  }
-                }}
-              >
-                {userData ? (
-                  <>
-                    <IoPersonCircleSharp />
-
-                    <span>
-                      {userData.firstName?.split(" ")[0]}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <IoMdPersonAdd />
-                    <span>Login</span>
-                  </>
-                )}
-              </div>
-
-              {userData && dropdownOpen && (
-                <div className="dropdown show">
-
-                  {isUser && (
-                    <>
-                      <div onClick={() => navigate("/profile")}>
-                        <CgProfile /> My Profile
-                      </div>
-
-                      <div onClick={() => navigate("/orders")}>
-                        <FaCartArrowDown /> My Orders
-                      </div>
-
-                      <div
-                        onClick={handleLogout}
-                        className="logout"
-                      >
-                        <IoIosLogOut /> Logout
-                      </div>
-                    </>
-                  )}
-
-                  {isAdmin && (
-                    <>
-                      <div
-                        onClick={() =>
-                          navigate("/admin/dashboard")
-                        }
-                      >
-                        <MdDashboard /> Dashboard
-                      </div>
-
-                      <div
-                        onClick={handleLogout}
-                        className="logout"
-                      >
-                        <IoIosLogOut /> Logout
-                      </div>
-                    </>
-                  )}
-
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* MOBILE HEADER */}
-          <div className="mobile-header mobile-only">
-
-            <div
-              className="mobile-logo"
-              onClick={() => navigate("/")}
-            >
-              <img src={logo1} alt="logo" />
-            </div>
-
-            <div className="mobile-icons">
-
-              {!isAdmin && (
-                <>
-                  {/* MOBILE WISHLIST */}
-                  <div
-                    className="mobile-icon"
-                    onClick={() => navigate("/wishlist")}
-                  >
-                    <IoMdHeartEmpty />
-
-                    {wishlistItems.length > 0 && (
-                      <span className="badge">
-                        {wishlistItems.length}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* MOBILE CART */}
-                  <div
-                    className="mobile-icon"
-                    onClick={() => navigate("/cart")}
-                  >
-                    <IoCartOutline />
-
-                    {cartItems.length > 0 && (
-                      <span className="badge">
-                        {cartItems.length}
-                      </span>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {/* MOBILE MENU */}
-              <div
-                className="mobile-icon"
-                onClick={() => setMenuOpen(true)}
-              >
-                <FaBars />
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-      </header>
-
-      {/* MOBILE MENU */}
-      <div className={`mobile-menu ${menuOpen ? "active" : ""}`}>
-
-        <div className="mobile-close">
-          <FaTimes onClick={() => setMenuOpen(false)} />
-        </div>
-
-        <ul>
-
-          {/* SEARCH */}
-          <li
+      {/* MAIN HEADER */}
+      <div className="oh-main">
+        <div className="oh-container oh-main-inner">
+          <button
+            type="button"
+            className="oh-menu-toggle"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
             onClick={() => {
-              setSearchOpen(true);
+              setMenuOpen((value) => !value);
+              setMobileSearchOpen(false);
+            }}
+          >
+            {menuOpen ? <FaTimes /> : <FaBars />}
+          </button>
+
+          <a href="/" className="oh-logo" aria-label="OnStage home">
+            <img src={LOGO} alt="OnStage Music Factory" />
+          </a>
+
+          <div className="oh-desktop-search">
+            <SearchForm products={products} />
+          </div>
+
+          <button
+            type="button"
+            className="oh-mobile-search-toggle"
+            aria-label="Toggle search"
+            aria-expanded={mobileSearchOpen}
+            onClick={() => {
+              setMobileSearchOpen((value) => !value);
               setMenuOpen(false);
             }}
           >
-            <IoSearchOutline
-              style={{
-                marginRight: "8px",
-                verticalAlign: "middle",
-              }}
-            />
-            Search
-          </li>
+            {mobileSearchOpen ? <FaTimes /> : <FaSearch />}
+          </button>
 
-          {/* HOME */}
-          <li
-            onClick={() =>
-              closeMobileAndNavigate("/")
-            }
-          >
-            Home
-          </li>
-
-          {/* ABOUT */}
-          <li
-            onClick={() =>
-              closeMobileAndNavigate("/AboutUs")
-            }
-          >
-            About Us
-          </li>
-
-          {/* CATEGORY */}
-          <li
-            className="mobile-products-title"
-            onClick={() =>
-              setMobileProductOpen(!mobileProductOpen)
-            }
-          >
-            Our Category <IoMdArrowDropdown />
-          </li>
-
-          {mobileProductOpen && (
-            <div className="mobile-category-grid">
-
-              {categories.map((category, index) => (
-                <button
-                  type="button"
-                  className="mobile-category-card"
-                  key={index}
-                  onClick={() =>
-                    handleCategoryClick(category.name)
-                  }
-                >
-
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    className="mobile-category-image"
-                  />
-
-                  <span className="mobile-category-overlay"></span>
-
-                  <span className="mobile-category-name">
-                    {category.name}
-                  </span>
-
-                </button>
-              ))}
-
-            </div>
-          )}
-
-          {/* USER MENU */}
-          {userData ? (
-            <>
-              {isUser && (
-                <>
-                  <li
-                    onClick={() =>
-                      closeMobileAndNavigate("/profile")
-                    }
-                  >
-                    My Profile
-                  </li>
-
-                  <li
-                    onClick={() =>
-                      closeMobileAndNavigate("/orders")
-                    }
-                  >
-                    My Orders
-                  </li>
-                </>
-              )}
-
-              {isAdmin && (
-                <li
-                  onClick={() =>
-                    closeMobileAndNavigate(
-                      "/admin/dashboard"
-                    )
-                  }
-                >
-                  Dashboard
-                </li>
-              )}
-
-              <li
-                onClick={handleLogout}
-                className="logout-menu-item"
-              >
-                <IoIosLogOut className="logout-icon" />
-                <span>Logout</span>
-              </li>
-            </>
-          ) : (
-            <li
-              onClick={() =>
-                closeMobileAndNavigate("/login")
-              }
+          <div className="oh-actions">
+            <a
+              href="/wishlist"
+              className="oh-action"
+              aria-label={`Wishlist (${shownWishlistCount})`}
+              title="Wishlist"
             >
-              Login
-            </li>
-          )}
+              <FaHeart />
+              <span className="oh-badge">{shownWishlistCount}</span>
+            </a>
 
-        </ul>
-      </div>
+            <a
+              href="/cart"
+              className="oh-action"
+              aria-label={`Cart (${shownCartCount})`}
+              title="Cart"
+            >
+              <FaShoppingCart />
+              <span className="oh-badge">{shownCartCount}</span>
+            </a>
 
-      {/* SEARCH MODAL */}
-      {searchOpen && (
-        <div
-          className="search-modal-overlay"
-          onClick={() => setSearchOpen(false)}
-        >
-          <div
-            className="search-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+            <div className="oh-account-wrap" ref={accountMenuRef}>
+              <button
+                type="button"
+                className={`oh-action oh-account-action ${isLoggedIn ? "oh-account-logged-in" : ""}`}
+                aria-label={isLoggedIn ? `Account menu for ${displayName || "user"}` : "Login"}
+                aria-haspopup={isLoggedIn ? "menu" : undefined}
+                aria-expanded={isLoggedIn ? accountMenuOpen : undefined}
+                title={isLoggedIn ? "My account" : "Login"}
+                onClick={() => {
+                  if (!isLoggedIn) {
+                    window.location.href = "/login";
+                    return;
+                  }
+                  setAccountMenuOpen((open) => !open);
+                }}
+              >
+                {isLoggedIn ? (
+                  <span className="oh-avatar-initials">{getInitials(currentUser)}</span>
+                ) : (
+                  <FaRegUser />
+                )}
+              </button>
 
-            <div className="search-modal-header">
-              <span>Search Products</span>
-
-              <FaTimes
-                className="close-icon"
-                onClick={() =>
-                  setSearchOpen(false)
-                }
-              />
+              {isLoggedIn && accountMenuOpen && (
+                <div className="oh-account-dropdown" role="menu">
+                  {isAdmin ? (
+                    <button type="button" role="menuitem" onClick={() => goToAccountPage("/admin/dashboard")}>
+                      <FaTachometerAlt /> <span>Dashboard</span>
+                    </button>
+                  ) : (
+                    <>
+                      <button type="button" role="menuitem" onClick={() => goToAccountPage("/profile")}>
+                        <FaRegUser /> <span>My Profile</span>
+                      </button>
+                      <button type="button" role="menuitem" onClick={() => goToAccountPage("/orders")}>
+                        <FaClipboardList /> <span>My Orders</span>
+                      </button>
+                    </>
+                  )}
+                  <button type="button" role="menuitem" className="oh-account-logout" onClick={handleLogout}>
+                    <FaSignOutAlt /> <span>Logout</span>
+                  </button>
+                </div>
+              )}
             </div>
-
-            <SearchBar
-              onSelect={() =>
-                setSearchOpen(false)
-              }
-            />
-
           </div>
         </div>
+
+        {mobileSearchOpen && (
+          <div className="oh-mobile-search">
+            <SearchForm products={products} />
+          </div>
+        )}
+      </div>
+
+
+      {/* CATEGORY NAVIGATION */}
+      <nav className={`oh-navigation ${menuOpen ? "oh-open" : ""}`}>
+        <div className="oh-container oh-nav-inner">
+
+          {/* Mobile Heading */}
+          <div className="oh-mobile-heading">
+            <span>Shop Categories</span>
+
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close categories"
+            >
+              <FaTimes />
+            </button>
+          </div>
+
+          {/* Home link + All Categories */}
+          <div className="oh-categories">
+            <a
+              href="/"
+              className="oh-home-link"
+              aria-label="Go to Home"
+              onClick={closeMenu}
+            >
+              <FaHome aria-hidden="true" />
+              <span>Home</span>
+            </a>
+
+            {CATEGORIES.map((category) => {
+              const isActive = activeCategory === category.name;
+
+              return (
+                <div
+                  className={`oh-category ${isActive ? "oh-active" : ""}`}
+                  key={category.name}
+                  onMouseEnter={() => setActiveCategory(category.name)}
+                  onMouseLeave={() => setActiveCategory(null)}
+                >
+                  {/* Category Button */}
+                  <button
+                    type="button"
+                    className="oh-category-button"
+                    aria-expanded={isActive}
+                    onClick={() => {
+                      setActiveCategory((current) =>
+                        current === category.name ? null : category.name
+                      );
+                    }}
+                  >
+                    <span>{category.name}</span>
+                    <FaChevronDown className="oh-category-chevron" />
+                  </button>
+
+                  {/* Dropdown */}
+                  <div
+                    className={`oh-dropdown ${isActive ? "oh-dropdown-open" : ""
+                      }`}
+                  >
+                    <div className="oh-dropdown-list">
+                      {category.items.map((item) => (
+                        <a
+                          href={getCategoryHref(category.name, item)}
+                          key={item}
+                          onClick={closeMenu}
+                        >
+                          {item}
+                          <FaArrowRight className="oh-dropdown-arrow" />
+                        </a>
+                      ))}
+                    </div>
+
+                    {/* View All */}
+                    <a
+                      className="oh-view-all"
+                      href={getCategoryHref(category.name)}
+                      onClick={closeMenu}
+                    >
+                      View All {category.name}
+                      <FaArrowRight />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* About Us & Contact Us */}
+          <div className="oh-extra-links">
+            <a
+              href="/aboutus"
+              onClick={closeMenu}
+            >
+              About Us
+            </a>
+
+            <a
+              href="/Contactus"
+              onClick={closeMenu}
+            >
+              Contact Us
+            </a>
+          </div>
+
+        </div>
+      </nav>
+
+      {menuOpen && (
+        <button
+          type="button"
+          className="oh-overlay"
+          aria-label="Close navigation"
+          onClick={closeMenu}
+        />
       )}
-    </>
+    </header>
   );
 }
-
-export default Header;

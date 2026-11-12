@@ -1,0 +1,296 @@
+
+/* =====================================================
+   RECENTLY VIEWED
+   Compact cards + horizontal slider
+   Grey image background: #c5c5c5
+   ===================================================== */
+
+.recently-viewed-section {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 48px;
+  padding: 28px clamp(16px, 3.2vw, 48px);
+  box-sizing: border-box;
+  color: #202124;
+}
+
+/* Heading */
+.recently-viewed-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 20px;
+}
+
+.recently-viewed-eyebrow {
+  display: inline-block;
+  margin: 0 0 6px;
+  color: #a5844d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.recently-viewed-heading h2 {
+  margin: 0;
+  color: #252525;
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.recently-viewed-heading p {
+  margin: 6px 0 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Slider track */
+.recently-viewed-grid {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  padding: 2px 1px 8px;
+}
+
+.recently-viewed-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Arrow controls */
+.recently-viewed-slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.recently-viewed-slider-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #dedede;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.recently-viewed-slider-controls button:hover {
+  background: #f3f3f3;
+  border-color: #bdbdbd;
+}
+
+/* Product card — existing compact design */
+.recently-viewed-card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc((100% - 56px) / 5);
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #e7e7e7;
+  border-radius: 0px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+  scroll-snap-align: start;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.recently-viewed-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+}
+
+/* Grey image background — no overlay */
+.recently-viewed-image-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 300px;
+  padding: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #c5c5c5;
+}
+
+.recently-viewed-image-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  filter: none;
+  mix-blend-mode: multiply;
+  transition: transform 0.25s ease;
+}
+
+.recently-viewed-card:hover .recently-viewed-image-wrap img {
+  transform: scale(1.035);
+}
+
+.recently-viewed-image-placeholder {
+  color: #666;
+  font-size: 12px;
+}
+
+/* Product information */
+.recently-viewed-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 13px 14px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.recently-viewed-brand {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 6px;
+  overflow: hidden;
+  color: #444;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recently-viewed-card h3 {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 36px;
+  margin: 0;
+  overflow: hidden;
+  color: #171717;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.recently-viewed-price {
+  margin: 9px 0 0;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+/* Laptop — 4 cards visible */
+@media (max-width: 1200px) {
+  .recently-viewed-grid {
+    gap: 13px;
+  }
+
+  .recently-viewed-card {
+    flex-basis: calc((100% - 39px) / 4);
+  }
+
+  .recently-viewed-image-wrap {
+    max-height: 280px;
+  }
+}
+
+/* Tablet — 3 cards visible */
+@media (max-width: 992px) {
+  .recently-viewed-section {
+    padding: 24px;
+  }
+
+  .recently-viewed-grid {
+    gap: 12px;
+  }
+
+  .recently-viewed-card {
+    flex-basis: calc((100% - 24px) / 3);
+  }
+
+  .recently-viewed-image-wrap {
+    max-height: 260px;
+    padding: 13px;
+  }
+
+  .recently-viewed-card-content {
+    padding: 11px;
+  }
+}
+
+/* Mobile — 2 cards visible */
+@media (max-width: 600px) {
+  .recently-viewed-section {
+    margin-bottom: 32px;
+    padding: 20px 14px;
+  }
+
+  .recently-viewed-heading {
+    margin-bottom: 15px;
+  }
+
+  .recently-viewed-heading h2 {
+    font-size: 20px;
+  }
+
+  .recently-viewed-grid {
+    gap: 10px;
+  }
+
+  .recently-viewed-card {
+    flex-basis: calc((100% - 10px) / 2);
+  }
+
+  .recently-viewed-image-wrap {
+    max-height: none;
+    padding: 10px;
+  }
+
+  .recently-viewed-card-content {
+    padding: 10px;
+  }
+
+  .recently-viewed-brand {
+    font-size: 12px;
+  }
+
+  .recently-viewed-card h3 {
+    min-height: 34px;
+    font-size: 12px;
+  }
+
+  .recently-viewed-price {
+    margin-top: 7px;
+    font-size: 13px;
+  }
+
+  .recently-viewed-slider-controls button {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
+  }
+}

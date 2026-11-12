@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../utils/slugify";
@@ -7,91 +8,60 @@ import { IoClose } from "react-icons/io5";
 import { IoChevronDown, IoChevronForward } from "react-icons/io5";
 import { FaStar } from "react-icons/fa";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
-
 import { useDispatch, useSelector } from "react-redux";
+
 import {
   addToWishlist,
   removeFromWishlist,
 } from "../Redux/Slices/WishlistSlice";
 
-
+import "./FilterProductByCategoryes.css";
 
 export default function FilterProductByCategoryes() {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
 
-  /* =========================================================
-     REDUX
-  ========================================================= */
-
   const wishlistItems = useSelector(
     (state) => state.Wishlist?.items || []
   );
 
-  /* =========================================================
-     STATES
-  ========================================================= */
-
   const [products, setProducts] = useState([]);
-
   const [loading, setLoading] = useState(true);
-
   const [isOpen, setIsOpen] = useState(false);
 
   const [allBrands, setAllBrands] = useState({});
-
   const [allCategories, setAllCategories] = useState({});
 
   const [currentPage, setCurrentPage] = useState(1);
-
   const [totalPages, setTotalPages] = useState(1);
-
   const [sortType, setSortType] = useState("");
-
   const [openCategory, setOpenCategory] = useState(null);
 
-  /* =========================================================
-     URL PARAMETERS
+  // Temporary selections: apply only after Show Results
+  const [selectedSubCategories, setSelectedSubCategories] =
+    useState([]);
 
-     IMPORTANT:
-     location.search changes whenever Header category is clicked.
-     This makes the page react WITHOUT browser refresh.
-  ========================================================= */
+  const [selectedBrands, setSelectedBrands] = useState([]);
 
   const queryParams = new URLSearchParams(location.search);
 
   const typeParam = queryParams.get("type") || "";
-
   const brandParam = queryParams.get("brand") || "";
-
   const activeSub = queryParams.get("subCategory") || "";
-
   const pageParam = Number(queryParams.get("page")) || 1;
-
   const sortParam = queryParams.get("sort") || "";
 
-  /* =========================================================
-     BODY SCROLL LOCK FOR MOBILE FILTER
-  ========================================================= */
-
+  // Keep selected filters checked when the panel is reopened
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    setSelectedSubCategories(
+      [...new Set(queryParams.getAll("subCategory").filter(Boolean))]
+    );
 
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
+    setSelectedBrands(
+      [...new Set(queryParams.getAll("brand").filter(Boolean))]
+    );
 
-  /* =========================================================
-     SYNC SORT WITH URL
-  ========================================================= */
-
-  useEffect(() => {
     if (sortParam === "asc") {
       setSortType("low");
     } else if (sortParam === "desc") {
@@ -99,167 +69,204 @@ export default function FilterProductByCategoryes() {
     } else {
       setSortType("");
     }
-  }, [sortParam]);
+  }, [location.search]);
 
-  /* =========================================================
-     IMPORTANT:
-     WHEN CATEGORY / BRAND / SUBCATEGORY CHANGES
-
-     Reset mobile filter UI and opened category.
-
-     This runs without page refresh.
-  ========================================================= */
-
+  // Lock background scrolling while the filter panel is open
   useEffect(() => {
-    setIsOpen(false);
-    setOpenCategory(null);
-  }, [typeParam, brandParam, activeSub]);
+    document.body.style.overflow = isOpen ? "hidden" : "";
 
-  /* =========================================================
-     FETCH PRODUCTS
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
-     location.search is the MAIN dependency.
+  // Build an API URL with only one subcategory and one brand per request.
+  // Separate requests allow multiple selections even when the API
+  // does not correctly process repeated query parameters.
+  const buildApiUrl = (baseParams, subCategory, brand, page) => {
+    const params = new URLSearchParams(baseParams);
 
-     Header:
-     /category?type=Guitars&page=1
+    params.delete("subCategory");
+    params.delete("brand");
 
-     Then:
+    if (subCategory) {
+      params.set("subCategory", subCategory);
+    }
 
-     /category?type=Drums%20%26%20Drum%20Accessories&page=1
+    if (brand) {
+      params.set("brand", brand);
+    }
 
-     React detects location.search change and fetches again.
-  ========================================================= */
+    params.set("page", String(page));
 
+    return (
+      "https://api.onstage.co.in/api/v1/categoryProduct?" +
+      params.toString()
+    );
+  };
+
+  // Fetch product data and combine results from multiple selections
   useEffect(() => {
     let cancelled = false;
 
     const fetchProducts = async () => {
-      try {
-        setLoading(true);
+      setLoading(true);
 
+      try {
         const params = new URLSearchParams(location.search);
 
-        /* =====================================================
-           ALWAYS KEEP PAGE
-        ===================================================== */
-
-        let page = Number(params.get("page")) || 1;
-
-        if (page < 1) {
-          page = 1;
-        }
-
-        params.set("page", page);
-
-        /* =====================================================
-           API CALL
-        ===================================================== */
-
-        const url =
-          `https://api.onstage.co.in/api/v1/categoryProduct?` +
-          params.toString();
-
-        console.log(
-          "CATEGORY API REQUEST:",
-          url
+        const page = Math.max(
+          1,
+          Number(params.get("page")) || 1
         );
 
-        const res = await fetch(url);
+        const subCategories = [
+          ...new Set(params.getAll("subCategory").filter(Boolean)),
+        ];
 
-        if (!res.ok) {
-          throw new Error(
-            `API Error: ${res.status}`
+        const brands = [
+          ...new Set(params.getAll("brand").filter(Boolean)),
+        ];
+
+        // Keep filter metadata based on the category response.
+        const metadataParams = new URLSearchParams(params);
+        metadataParams.delete("subCategory");
+        metadataParams.delete("brand");
+        metadataParams.set("page", "1");
+
+        const metadataUrl =
+          "https://api.onstage.co.in/api/v1/categoryProduct?" +
+          metadataParams.toString();
+
+        const metadataResponse = await fetch(metadataUrl);
+
+        if (!metadataResponse.ok) {
+          throw new Error(`API Error: ${metadataResponse.status}`);
+        }
+
+        const metadata = await metadataResponse.json();
+
+        if (cancelled) return;
+
+        if (
+          metadata?.brandCount &&
+          typeof metadata.brandCount === "object"
+        ) {
+          setAllBrands(metadata.brandCount);
+        }
+
+        if (
+          metadata?.categoryWithSubCategories &&
+          typeof metadata.categoryWithSubCategories === "object"
+        ) {
+          setAllCategories(metadata.categoryWithSubCategories);
+        }
+
+        // No multi-filter selected: preserve the original API behavior.
+        if (subCategories.length === 0 && brands.length === 0) {
+          const normalParams = new URLSearchParams(location.search);
+          normalParams.set("page", String(page));
+
+          const response = await fetch(
+            "https://api.onstage.co.in/api/v1/categoryProduct?" +
+              normalParams.toString()
           );
-        }
 
-        const data = await res.json();
+          if (!response.ok) {
+            throw new Error(`API Error: ${response.status}`);
+          }
 
-        console.log(
-          "CATEGORY API RESPONSE:",
-          data
-        );
+          const data = await response.json();
 
-        /* =====================================================
-           IGNORE OLD API RESPONSE
+          if (cancelled) return;
 
-           Agar user quickly:
+          setProducts(
+            Array.isArray(data?.products) ? data.products : []
+          );
 
-           Guitars -> Drums -> Amplifiers
-
-           click kare, purani API response latest products
-           ko overwrite nahi karegi.
-        ===================================================== */
-
-        if (cancelled) {
+          setTotalPages(Math.max(1, Number(data?.totalPages) || 1));
+          setCurrentPage(page);
           return;
         }
 
-        /* =====================================================
-           PRODUCTS
-        ===================================================== */
+        // OR within subcategories and OR within brands.
+        // When both are selected, fetch every subcategory-brand pair.
+        const subOptions = subCategories.length
+          ? subCategories
+          : [null];
 
-        const fetchedProducts =
-          Array.isArray(data?.products)
+        const brandOptions = brands.length
+          ? brands
+          : [null];
+
+        const combinations = [];
+
+        subOptions.forEach((sub) => {
+          brandOptions.forEach((brand) => {
+            combinations.push({ sub, brand });
+          });
+        });
+
+        const requests = combinations.map(
+          async ({ sub, brand }) => {
+            const url = buildApiUrl(
+              metadataParams,
+              sub,
+              brand,
+              page
+            );
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+              throw new Error(`API Error: ${response.status}`);
+            }
+
+            return response.json();
+          }
+        );
+
+        const results = await Promise.all(requests);
+
+        if (cancelled) return;
+
+        const productMap = new Map();
+        let pages = 1;
+
+        results.forEach((data) => {
+          const list = Array.isArray(data?.products)
             ? data.products
             : [];
 
-        setProducts(fetchedProducts);
+          list.forEach((item, index) => {
+            if (!item) return;
 
-        /* =====================================================
-           BRANDS
+            const id =
+              item.product_id ??
+              item._id ??
+              item.id ??
+              `${item.Product_Name || item.product_name || "product"}-${index}`;
 
-           API se latest available filter data rakho.
-           Pehle wala data permanently lock nahi hoga.
-        ===================================================== */
+            if (!productMap.has(String(id))) {
+              productMap.set(String(id), item);
+            }
+          });
 
-        if (
-          data?.brandCount &&
-          typeof data.brandCount === "object"
-        ) {
-          setAllBrands(data.brandCount);
-        }
-
-        /* =====================================================
-           CATEGORIES
-        ===================================================== */
-
-        if (
-          data?.categoryWithSubCategories &&
-          typeof data.categoryWithSubCategories ===
-            "object"
-        ) {
-          setAllCategories(
-            data.categoryWithSubCategories
-          );
-        }
-
-        /* =====================================================
-           PAGINATION
-        ===================================================== */
-
-        setTotalPages(
-          Math.max(
-            1,
+          pages = Math.max(
+            pages,
             Number(data?.totalPages) || 1
-          )
-        );
+          );
+        });
 
+        setProducts([...productMap.values()]);
+        setTotalPages(pages);
         setCurrentPage(page);
-
       } catch (error) {
-        if (cancelled) {
-          return;
-        }
+        if (cancelled) return;
 
-        console.error(
-          "Category Products Error:",
-          error
-        );
-
+        console.error("Category Products Error:", error);
         setProducts([]);
-
         setTotalPages(1);
-
         setCurrentPage(1);
       } finally {
         if (!cancelled) {
@@ -273,130 +280,82 @@ export default function FilterProductByCategoryes() {
     return () => {
       cancelled = true;
     };
+  }, [location.search, location.pathname]);
 
-  }, [
-    location.search,
-    location.pathname,
-  ]);
-
-  /* =========================================================
-     APPLY FILTER
-  ========================================================= */
-
+  // Checkbox selection: do not navigate until Show Results is clicked
   const applyFilter = (filterType, value) => {
-    const params = new URLSearchParams(
-      location.search
-    );
-
-    /* =====================================================
-       PAGE ALWAYS 1 AFTER FILTER
-    ===================================================== */
-
-    params.set("page", "1");
-
-    /* =====================================================
-       BRAND FILTER
-    ===================================================== */
+    if (filterType === "subCategory") {
+      setSelectedSubCategories((previous) =>
+        previous.includes(value)
+          ? previous.filter((item) => item !== value)
+          : [...previous, value]
+      );
+    }
 
     if (filterType === "brand") {
-      params.set("brand", value);
-
-      params.delete("subCategory");
-
-      console.log(
-        "Brand Filter:",
-        value
+      setSelectedBrands((previous) =>
+        previous.includes(value)
+          ? previous.filter((item) => item !== value)
+          : [...previous, value]
       );
     }
-
-    /* =====================================================
-       SUBCATEGORY FILTER
-    ===================================================== */
-
-    if (filterType === "subCategory") {
-      params.set(
-        "subCategory",
-        value
-      );
-
-      params.delete("brand");
-
-      console.log(
-        "Subcategory Filter:",
-        value
-      );
-    }
-
-    /* =====================================================
-       NAVIGATE
-
-       This changes location.search.
-
-       Fetch useEffect automatically runs.
-    ===================================================== */
-
-    navigate(
-      `${location.pathname}?${params.toString()}`
-    );
-
-    /* =====================================================
-       CLOSE MOBILE FILTER
-    ===================================================== */
-
-    setIsOpen(false);
   };
 
-  /* =========================================================
-     SORT
-  ========================================================= */
+  const handleShowResults = () => {
+    const params = new URLSearchParams(location.search);
 
-  const handleSort = (e) => {
-    const value = e.target.value;
+    params.delete("subCategory");
+    params.delete("brand");
+    params.set("page", "1");
 
+    selectedSubCategories.forEach((sub) => {
+      params.append("subCategory", sub);
+    });
+
+    selectedBrands.forEach((brand) => {
+      params.append("brand", brand);
+    });
+
+    setIsOpen(false);
+
+    navigate(`${location.pathname}?${params.toString()}`);
+  };
+
+  const handleResetFilters = () => {
+    setSelectedSubCategories([]);
+    setSelectedBrands([]);
+
+    const params = new URLSearchParams(location.search);
+
+    params.delete("subCategory");
+    params.delete("brand");
+    params.set("page", "1");
+
+    navigate(`${location.pathname}?${params.toString()}`);
+  };
+
+  const handleClearAll = () => {
+    handleResetFilters();
+  };
+
+  const handleSort = (event) => {
+    const value = event.target.value;
     setSortType(value);
 
-    const params = new URLSearchParams(
-      location.search
-    );
+    const params = new URLSearchParams(location.search);
 
-    /* =====================================================
-       REMOVE SORT
-    ===================================================== */
-
-    if (value === "") {
+    if (value === "low") {
+      params.set("sort", "asc");
+    } else if (value === "high") {
+      params.set("sort", "desc");
+    } else {
       params.delete("sort");
     }
 
-    /* =====================================================
-       LOW -> HIGH
-    ===================================================== */
-
-    else if (value === "low") {
-      params.set("sort", "asc");
-    }
-
-    /* =====================================================
-       HIGH -> LOW
-    ===================================================== */
-
-    else if (value === "high") {
-      params.set("sort", "desc");
-    }
-
-    /* =====================================================
-       SORT ALWAYS STARTS PAGE 1
-    ===================================================== */
-
     params.set("page", "1");
 
-    navigate(
-      `${location.pathname}?${params.toString()}`
-    );
+    navigate(`${location.pathname}?${params.toString()}`);
   };
-
-  /* =========================================================
-     PAGINATION
-  ========================================================= */
 
   const changePage = (page) => {
     if (
@@ -407,18 +366,10 @@ export default function FilterProductByCategoryes() {
       return;
     }
 
-    const params = new URLSearchParams(
-      location.search
-    );
+    const params = new URLSearchParams(location.search);
+    params.set("page", String(page));
 
-    params.set(
-      "page",
-      String(page)
-    );
-
-    navigate(
-      `${location.pathname}?${params.toString()}`
-    );
+    navigate(`${location.pathname}?${params.toString()}`);
 
     window.scrollTo({
       top: 0,
@@ -426,146 +377,74 @@ export default function FilterProductByCategoryes() {
     });
   };
 
-  /* =========================================================
-     PAGINATION HELPER
-  ========================================================= */
-
-  const getPagination = (
-    current,
-    total
-  ) => {
+  const getPagination = (current, total) => {
     const delta = 2;
-
     const range = [];
-
-    const rangeWithDots = [];
-
+    const result = [];
     let previous;
 
-    for (
-      let i = 1;
-      i <= total;
-      i++
-    ) {
+    for (let i = 1; i <= total; i++) {
       if (
         i === 1 ||
         i === total ||
-        (
-          i >= current - delta &&
-          i <= current + delta
-        )
+        (i >= current - delta && i <= current + delta)
       ) {
         range.push(i);
       }
     }
 
-    for (const i of range) {
+    for (const page of range) {
       if (previous) {
-        if (i - previous === 2) {
-          rangeWithDots.push(
-            previous + 1
-          );
-        } else if (
-          i - previous > 2
-        ) {
-          rangeWithDots.push(
-            "..."
-          );
+        if (page - previous === 2) {
+          result.push(previous + 1);
+        } else if (page - previous > 2) {
+          result.push("...");
         }
       }
 
-      rangeWithDots.push(i);
-
-      previous = i;
+      result.push(page);
+      previous = page;
     }
 
-    return rangeWithDots;
+    return result;
   };
 
-  /* =========================================================
-     PRODUCT CLICK
-  ========================================================= */
-
-  const handleProductClick = (
-    product
-  ) => {
+  const handleProductClick = (product) => {
     if (!product) return;
 
     const identifier =
-      slugify(
-        product.Product_Name
-      ) ||
-      product.product_id;
+      slugify(product.Product_Name || product.product_name || "") ||
+      product.product_id ||
+      product._id ||
+      product.id;
 
     if (!identifier) return;
 
-    navigate(
-      `/productDetails/${identifier}`,
-      {
-        state: product,
-      }
-    );
+    navigate(`/productDetails/${identifier}`, {
+      state: product,
+    });
   };
 
-  /* =========================================================
-     WISHLIST CHECK
-  ========================================================= */
-
-  const isProductWishlisted = (
-    productId
-  ) => {
-    return wishlistItems.some(
+  const isProductWishlisted = (productId) =>
+    wishlistItems.some(
       (item) =>
-        String(
-          item?.product_id ||
-          item?._id ||
-          item?.id
-        ) ===
+        String(item?.product_id || item?._id || item?.id) ===
         String(productId)
     );
-  };
 
-  /* =========================================================
-     WISHLIST
-  ========================================================= */
+  const handleWishlist = (event, item) => {
+    event.stopPropagation();
 
-  const handleWishlist = (
-    e,
-    item
-  ) => {
-    e.stopPropagation();
+    const productId = item?.product_id || item?._id || item?.id;
 
-    const productId =
-      item?.product_id ||
-      item?._id ||
-      item?.id;
+    if (!productId) return;
 
-    if (!productId) {
-      return;
-    }
+    if (isProductWishlisted(productId)) {
+      dispatch(removeFromWishlist(productId));
 
-    const isWishlisted =
-      isProductWishlisted(
-        productId
-      );
-
-    if (isWishlisted) {
-      dispatch(
-        removeFromWishlist(
-          productId
-        )
-      );
-
-      if (
-        typeof window.showNotification ===
-        "function"
-      ) {
-        window.showNotification(
-          "Removed from Wishlist",
-          "info"
-        );
+      if (typeof window.showNotification === "function") {
+        window.showNotification("Removed from Wishlist", "info");
       }
-
     } else {
       dispatch(
         addToWishlist({
@@ -574,91 +453,65 @@ export default function FilterProductByCategoryes() {
         })
       );
 
-      if (
-        typeof window.showNotification ===
-        "function"
-      ) {
-        window.showNotification(
-          "Added to Wishlist",
-          "success"
-        );
+      if (typeof window.showNotification === "function") {
+        window.showNotification("Added to Wishlist", "success");
       }
     }
   };
 
-  /* =========================================================
-     PAGINATION BUTTONS
-  ========================================================= */
+  const paginationItems = getPagination(currentPage, totalPages);
 
-  const paginationItems =
-    getPagination(
-      currentPage,
-      totalPages
-    );
+  // Keep the category accordion relevant to the selected top-level type.
+  // The API can sometimes return unrelated category names (for example,
+  // Amplifiers under type=Guitars), so filter those names on the frontend.
+  const visibleCategories = Object.entries(allCategories).filter(
+    ([category]) => {
+      const categoryName = String(category || "").trim().toLowerCase();
+      const selectedType = String(typeParam || "").trim().toLowerCase();
 
-  /* =========================================================
-     RENDER
-  ========================================================= */
+      if (!selectedType) return true;
+
+      if (selectedType.includes("guitar")) {
+        return categoryName.includes("guitar") || categoryName.includes("bass guitar");
+      }
+
+      // Preserve the API's existing category list for all other top-level types.
+      return true;
+    }
+  );
+
+  const activeFilterCount =
+    selectedSubCategories.length + selectedBrands.length;
 
   return (
     <section className="ecom-products-section">
-
       <div className="container">
-
-        {/* ===================================================
-            BREADCRUMB
-        =================================================== */}
-
         <div className="ecom-breadcrumb">
-
-          <span
-            onClick={() =>
-              navigate("/")
-            }
-          >
-            Home
-          </span>
-
+          <span onClick={() => navigate("/")}>Home</span>
           {" / "}
-
           <span className="active-breadcrumb">
-            {typeParam ||
-              brandParam ||
-              activeSub ||
-              "Products"}
+            {typeParam || brandParam || activeSub || "Products"}
           </span>
-
         </div>
 
-        {/* ===================================================
-            HEADING
-        =================================================== */}
-
         <h2 className="ecom-products-heading">
-          {typeParam ||
-            brandParam ||
-            activeSub ||
-            "Products"}
+          {typeParam || brandParam || activeSub || "Products"}
         </h2>
 
-        {/* ===================================================
-            FILTER + SORT
-        =================================================== */}
-
         <div className="ecom-filter-row">
-
           <button
             type="button"
             className="fpc-filter-btn"
-            onClick={() =>
-              setIsOpen(true)
-            }
+            onClick={() => setIsOpen(true)}
           >
             <FiFilter size={18} />
+            <span>Filter</span>
 
-            <span>
-              Filter
-            </span>
+            {activeFilterCount > 0 && (
+              <span className="fpc-filter-count">
+                {activeFilterCount}
+              </span>
+            )}
           </button>
 
           <select
@@ -666,653 +519,401 @@ export default function FilterProductByCategoryes() {
             value={sortType}
             onChange={handleSort}
           >
-            <option value="">
-              Sort By
-            </option>
-
-            <option value="low">
-              Price: Low → High
-            </option>
-
-            <option value="high">
-              Price: High → Low
-            </option>
+            <option value="">Sort By</option>
+            <option value="low">Price: Low → High</option>
+            <option value="high">Price: High → Low</option>
           </select>
-
         </div>
 
-        {/* ===================================================
-            MOBILE FILTER OVERLAY
-        =================================================== */}
-
+        {/* Filter overlay */}
         <div
-          className={`fpc-overlay ${
-            isOpen
-              ? "active"
-              : ""
-          }`}
-          onClick={() =>
-            setIsOpen(false)
-          }
+          className={`fpc-overlay ${isOpen ? "active" : ""}`}
+          onClick={() => setIsOpen(false)}
         >
-
           <div
-            className={`fpc-sidebar ${
-              isOpen
-                ? "open"
-                : ""
-            }`}
-            onClick={(e) =>
-              e.stopPropagation()
-            }
+            className={`fpc-sidebar ${isOpen ? "open" : ""}`}
+            onClick={(event) => event.stopPropagation()}
           >
-
-            {/* ===============================================
-                FILTER HEADER
-            =============================================== */}
-
+            {/* Header */}
             <div className="fpc-sidebar-header">
+              <div>
+                <h3>Filter</h3>
+                <p className="fpc-filter-subtitle">
+                  Refine your search
+                </p>
+              </div>
 
-              <h3>
-                Filter
-              </h3>
+              <div className="fpc-header-actions">
+                <button
+                  type="button"
+                  className="fpc-clear-btn"
+                  onClick={handleClearAll}
+                  disabled={activeFilterCount === 0}
+                >
+                  Clear all
+                </button>
 
-              <button
-                type="button"
-                className="fpc-close-btn"
-                onClick={() =>
-                  setIsOpen(false)
-                }
-              >
-                <IoClose
-                  size={22}
-                />
-              </button>
-
+                <button
+                  type="button"
+                  className="fpc-close-btn"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close filters"
+                >
+                  <IoClose size={22} />
+                </button>
+              </div>
             </div>
 
-            {/* ===============================================
+            {/* Scrollable filter content */}
+            <div className="fpc-filter-content">
+              <h3 className="product-cat-heading">
                 PRODUCT CATEGORIES
-            =============================================== */}
+              </h3>
 
-            <h3 className="product-cat-heading">
-              PRODUCT CATEGORIES
-            </h3>
+              <div className="fpc-category-list">
+                {visibleCategories.map(
+                  ([category, subs]) => {
+                    const isCategoryOpen =
+                      openCategory === category;
 
-            <div className="fpc-category-list">
-
-              {Object.entries(
-                allCategories
-              ).map(
-                ([
-                  category,
-                  subs,
-                ]) => {
-
-                  const isActive =
-                    typeParam ===
-                    category;
-
-                  const isCategoryOpen =
-                    openCategory ===
-                    category;
-
-                  const subcategories =
-                    Array.isArray(
-                      subs
-                    )
+                    const subcategories = Array.isArray(subs)
                       ? subs
                       : [];
 
-                  return (
-                    <div
-                      key={category}
-                      className="category-block"
-                    >
-
-                      {/* CATEGORY TITLE */}
-
+                    return (
                       <div
-                        className={`category-title ${
-                          isActive
-                            ? "active-cat"
-                            : ""
-                        }`}
-                        onClick={() =>
-                          setOpenCategory(
-                            isCategoryOpen
-                              ? null
-                              : category
-                          )
-                        }
+                        key={category}
+                        className="category-block"
                       >
+                        {/* Category name only opens/closes dropdown */}
+                        <div className="fpc-category-line">
+                          <button
+                            type="button"
+                            className="fpc-expand-btn"
+                            onClick={() =>
+                              setOpenCategory(
+                                isCategoryOpen ? null : category
+                              )
+                            }
+                            aria-expanded={isCategoryOpen}
+                            aria-label={`${
+                              isCategoryOpen ? "Collapse" : "Expand"
+                            } ${category}`}
+                            style={{
+                              width: "100%",
+                              justifyContent: "space-between",
+                              padding: "0 2px",
+                              color:
+                                isCategoryOpen ? "#ff6600" : undefined,
+                            }}
+                          >
+                            <span>{category}</span>
 
-                        <span>
-                          {category}
-                        </span>
-
-                        {isCategoryOpen ? (
-                          <IoChevronDown className="category-arrow" />
-                        ) : (
-                          <IoChevronForward className="category-arrow" />
-                        )}
-
-                      </div>
-
-                      {/* SUBCATEGORIES */}
-
-                      {isCategoryOpen && (
-                        <div className="subcategory-list">
-
-                          {subcategories.map(
-                            (
-                              sub,
-                              index
-                            ) => (
-
-                              <p
-                                key={`${sub}-${index}`}
-                                className={`subcategory-item ${
-                                  activeSub ===
-                                  sub
-                                    ? "active-sub"
-                                    : ""
-                                }`}
-                                onClick={() =>
-                                  applyFilter(
-                                    "subCategory",
-                                    sub
-                                  )
-                                }
-                              >
-                                {sub}
-                              </p>
-
-                            )
-                          )}
-
+                            {isCategoryOpen ? (
+                              <IoChevronDown />
+                            ) : (
+                              <IoChevronForward />
+                            )}
+                          </button>
                         </div>
-                      )}
 
-                    </div>
-                  );
-                }
-              )}
+                        {/* Only subcategories have checkboxes */}
+                        {isCategoryOpen && (
+                          <div className="subcategory-list">
+                            {subcategories.map((sub, index) => (
+                              <label
+                                key={`${category}-${sub}-${index}`}
+                                className="fpc-check-label fpc-sub-label"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selectedSubCategories.includes(
+                                    sub
+                                  )}
+                                  onChange={() =>
+                                    applyFilter("subCategory", sub)
+                                  }
+                                />
 
-            </div>
+                                <span
+                                  className={`fpc-checkbox ${
+                                    selectedSubCategories.includes(sub)
+                                      ? "checked"
+                                      : ""
+                                  }`}
+                                >
+                                  {selectedSubCategories.includes(sub)
+                                    ? "✓"
+                                    : ""}
+                                </span>
 
-            {/* ===============================================
-                BRAND
-            =============================================== */}
+                                <span className="fpc-option-name">
+                                  {sub}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                )}
+              </div>
 
-            <h3 className="product-cat-heading">
-              BRAND NAME
-            </h3>
+              <div className="fpc-section-divider" />
 
-            <div className="fpc-brand-list">
+              <h3 className="product-cat-heading">
+                <span>BRAND NAME</span>
+                <span className="fpc-option-count">
+                  {Object.keys(allBrands).length}
+                </span>
+              </h3>
 
-              {Object.entries(
-                allBrands
-              ).map(
-                (
-                  [
-                    brand,
-                    count,
-                  ]
-                ) => (
-
-                  <p
+              <div className="fpc-brand-list">
+                {Object.entries(allBrands).map(([brand, count]) => (
+                  <label
                     key={brand}
-                    className={`subcategory-item ${
-                      brandParam ===
-                      brand
-                        ? "active-sub"
-                        : ""
-                    }`}
-                    onClick={() =>
-                      applyFilter(
-                        "brand",
-                        brand
-                      )
-                    }
+                    className="fpc-check-label"
                   >
+                    <input
+                      type="checkbox"
+                      checked={selectedBrands.includes(brand)}
+                      onChange={() => applyFilter("brand", brand)}
+                    />
 
-                    {brand}
+                    <span
+                      className={`fpc-checkbox ${
+                        selectedBrands.includes(brand)
+                          ? "checked"
+                          : ""
+                      }`}
+                    >
+                      {selectedBrands.includes(brand) ? "✓" : ""}
+                    </span>
 
-                    {count !==
-                      undefined &&
-                      ` (${count})`}
+                    <span className="fpc-option-name">
+                      {brand}
+                    </span>
 
-                  </p>
-
-                )
-              )}
-
+                    {count !== undefined && (
+                      <span className="fpc-option-count">
+                        {count}
+                      </span>
+                    )}
+                  </label>
+                ))}
+              </div>
             </div>
 
-          </div>
+            {/* Fixed bottom actions */}
+            <div className="fpc-sidebar-footer">
+              <button
+                type="button"
+                className="fpc-reset-btn"
+                onClick={handleResetFilters}
+              >
+                Reset
+              </button>
 
+              <button
+                type="button"
+                className="fpc-apply-btn"
+                onClick={handleShowResults}
+              >
+                Show Results
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* ===================================================
-            PRODUCTS
-        =================================================== */}
-
+        {/* Products */}
         {loading ? (
-
-          <div
-            className="fpc-loading"
-            style={{
-              textAlign:
-                "center",
-              padding:
-                "60px 20px",
-            }}
-          >
-            Loading...
-          </div>
-
-        ) : products.length ===
-          0 ? (
-
-          <div
-            className="fpc-no-products"
-            style={{
-              width: "100%",
-              textAlign:
-                "center",
-              padding:
-                "80px 20px",
-              display: "flex",
-              flexDirection:
-                "column",
-              alignItems:
-                "center",
-              justifyContent:
-                "center",
-            }}
-          >
-
+          <div className="fpc-loading">Loading...</div>
+        ) : products.length === 0 ? (
+          <div className="fpc-no-products">
             <img
               src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
               alt="No Product Found"
-              style={{
-                width: "120px",
-                marginBottom:
-                  "20px",
-                opacity: 0.8,
-              }}
             />
 
-            <h2
-              style={{
-                fontSize:
-                  "24px",
-                marginBottom:
-                  "10px",
-                color:
-                  "#222",
-              }}
-            >
-              Product Not Found
-            </h2>
+            <h2>Product Not Found</h2>
 
-            <p
-              style={{
-                color:
-                  "#777",
-                fontSize:
-                  "15px",
-              }}
-            >
-              No products available
-              for the selected
-              filter.
-            </p>
-
-          </div>
-
-        ) : (
-
-          <div className="ecom-products-grid">
-
-            {products.map(
-              (
-                item,
-                index
-              ) => {
-
-                if (!item) {
-                  return null;
-                }
-
-                /* ===========================================
-                   PRODUCT DATA
-                =========================================== */
-
-                const productId =
-                  item?.product_id ||
-                  item?._id ||
-                  item?.id ||
-                  index;
-
-                const brand =
-                  item?.Brand_Name ||
-                  item?.Brand ||
-                  "";
-
-                const type =
-                  item?.Product_Subcategory ||
-                  item?.Product_Category ||
-                  item?.Category ||
-                  "";
-
-                const name =
-                  item?.Product_Name ||
-                  item?.product_name ||
-                  "";
-
-                const model =
-                  item?.Model_number ||
-                  item?.Model_Number ||
-                  item?.model_number ||
-                  item?.model ||
-                  "";
-
-                const mrp =
-                  Math.round(
-                    Number(
-                      item?.MRP ||
-                      0
-                    )
-                  );
-
-                const cutPrice =
-                  Math.round(
-                    Number(
-                      item?.Product_price ||
-                      0
-                    )
-                  );
-
-                const image =
-                  item?.image_01 ||
-                  item?.Product_Image ||
-                  item?.image ||
-                  "/no-image.png";
-
-                const isWishlisted =
-                  isProductWishlisted(
-                    productId
-                  );
-
-                return (
-
-                  <div
-                    className="ecom-product-card"
-                    key={
-                      productId
-                    }
-                    onClick={() =>
-                      handleProductClick(
-                        item
-                      )
-                    }
-                  >
-
-                    {/* =====================================
-                        IMAGE
-                    ===================================== */}
-
-                    <div className="ecom-product-img">
-
-                      <img
-                        src={image}
-                        alt={
-                          name ||
-                          "Product"
-                        }
-                        loading="lazy"
-                        onError={(
-                          e
-                        ) => {
-                          e.currentTarget.src =
-                            "/no-image.png";
-                        }}
-                      />
-
-                      {/* ===================================
-                          WISHLIST
-                      =================================== */}
-
-                      <button
-                        type="button"
-                        className={`wishlist-box ${
-                          isWishlisted
-                            ? "active"
-                            : ""
-                        }`}
-                        onClick={(
-                          e
-                        ) =>
-                          handleWishlist(
-                            e,
-                            item
-                          )
-                        }
-                        aria-label={
-                          isWishlisted
-                            ? "Remove from wishlist"
-                            : "Add to wishlist"
-                        }
-                      >
-
-                        {isWishlisted ? (
-                          <IoIosHeart
-                            className="wishlist-icon filled"
-                          />
-                        ) : (
-                          <IoIosHeartEmpty
-                            className="wishlist-icon"
-                          />
-                        )}
-
-                      </button>
-
-                    </div>
-
-                    {/* =====================================
-                        PRODUCT INFO
-                    ===================================== */}
-
-                    <div className="ecom-product-info">
-
-                      {/* BRAND + RATING */}
-
-                      <div className="ecom-brand-row">
-
-                        <h5 className="ecom-brand">
-                          {brand}
-                        </h5>
-
-                        {Number(
-                          item?.totalReviews ||
-                            0
-                        ) > 0 &&
-                          Number(
-                            item?.averageRating ||
-                              0
-                          ) > 0 && (
-
-                            <span className="ecom-rating">
-
-                              <FaStar className="rating-star" />
-
-                              {Number(
-                                item.averageRating
-                              ).toFixed(
-                                1
-                              )}
-
-                              <span className="rating-count">
-                                (
-                                {
-                                  item.totalReviews
-                                }
-                                )
-                              </span>
-
-                            </span>
-
-                          )}
-
-                      </div>
-
-                      {/* MODEL */}
-
-                      <p className="ecom-model">
-                        Model -{" "}
-                        {model}
-                      </p>
-
-                      {/* CATEGORY */}
-
-                      <p className="ecom-type">
-                        {type}
-                      </p>
-
-                      {/* PRICE */}
-
-                      <div className="ecom-price-box">
-
-                        <span className="ecom-price">
-                          MRP ₹
-                          {mrp.toLocaleString(
-                            "en-IN"
-                          )}
-                        </span>
-
-                        {cutPrice >
-                          mrp && (
-
-                          <span className="ecom-old-price">
-                            ₹
-                            {cutPrice.toLocaleString(
-                              "en-IN"
-                            )}
-                          </span>
-
-                        )}
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                );
-              }
-            )}
-
-          </div>
-
-        )}
-
-        {/* ===================================================
-            PAGINATION
-        =================================================== */}
-
-        {totalPages > 1 &&
-          !loading && (
-
-          <div className="pagination">
-
-            {/* PREVIOUS */}
+            <p>No products available for the selected filter.</p>
 
             <button
               type="button"
-              disabled={
-                currentPage ===
-                1
-              }
-              onClick={() =>
-                changePage(
-                  currentPage -
-                    1
-                )
-              }
+              className="fpc-empty-clear"
+              onClick={handleResetFilters}
+            >
+              Clear Filters
+            </button>
+          </div>
+        ) : (
+          <div className="ecom-products-grid">
+            {products.map((item, index) => {
+              if (!item) return null;
+
+              const productId =
+                item?.product_id || item?._id || item?.id || index;
+
+              const brand =
+                item?.Brand_Name || item?.Brand || "";
+
+              const type =
+                item?.Product_Subcategory ||
+                item?.Product_Category ||
+                item?.Category ||
+                "";
+
+              const name =
+                item?.Product_Name || item?.product_name || "";
+
+              const model =
+                item?.Model_number ||
+                item?.Model_Number ||
+                item?.model_number ||
+                item?.model ||
+                "";
+
+              const mrp = Math.round(Number(item?.MRP || 0));
+              const cutPrice = Math.round(
+                Number(item?.Product_price || 0)
+              );
+
+              const image =
+                item?.image_01 ||
+                item?.Product_Image ||
+                item?.image ||
+                "/no-image.png";
+
+              const isWishlisted =
+                isProductWishlisted(productId);
+
+              return (
+                <div
+                  className="ecom-product-card"
+                  key={productId}
+                  onClick={() => handleProductClick(item)}
+                >
+                  <div className="ecom-product-img">
+                    <img
+                      src={image}
+                      alt={name || "Product"}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.src = "/no-image.png";
+                      }}
+                    />
+
+                    <button
+                      type="button"
+                      className={`wishlist-box ${
+                        isWishlisted ? "active" : ""
+                      }`}
+                      onClick={(event) =>
+                        handleWishlist(event, item)
+                      }
+                      aria-label={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                    >
+                      {isWishlisted ? (
+                        <IoIosHeart className="wishlist-icon filled" />
+                      ) : (
+                        <IoIosHeartEmpty className="wishlist-icon" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="ecom-product-info">
+                    <div className="ecom-brand-row">
+                      <h5 className="ecom-brand">{brand}</h5>
+
+                      {Number(item?.totalReviews || 0) > 0 &&
+                        Number(item?.averageRating || 0) > 0 && (
+                          <span className="ecom-rating">
+                            <FaStar className="rating-star" />
+                            {Number(item.averageRating).toFixed(1)}
+                            <span className="rating-count">
+                              ({item.totalReviews})
+                            </span>
+                          </span>
+                        )}
+                    </div>
+
+                    <p className="ecom-model">
+                      Model - {model}
+                    </p>
+
+                    <p className="ecom-type">{type}</p>
+
+                    <div className="ecom-price-box">
+                      <span className="ecom-price">
+                        MRP ₹{mrp.toLocaleString("en-IN")}
+                      </span>
+
+                      {cutPrice > mrp && (
+                        <span className="ecom-old-price">
+                          ₹{cutPrice.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && !loading && (
+          <div className="pagination">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => changePage(currentPage - 1)}
             >
               &lt; Prev
             </button>
 
-            {/* PAGE NUMBERS */}
-
-            {paginationItems.map(
-              (
-                page,
-                index
-              ) => {
-
-                if (
-                  page ===
-                  "..."
-                ) {
-                  return (
-                    <span
-                      key={`dots-${index}`}
-                      className="page-dots"
-                    >
-                      ...
-                    </span>
-                  );
-                }
-
+            {paginationItems.map((page, index) => {
+              if (page === "...") {
                 return (
-                  <button
-                    type="button"
-                    key={page}
-                    className={
-                      currentPage ===
-                      page
-                        ? "active-page"
-                        : ""
-                    }
-                    onClick={() =>
-                      changePage(
-                        page
-                      )
-                    }
+                  <span
+                    key={`dots-${index}`}
+                    className="page-dots"
                   >
-                    {page}
-                  </button>
+                    ...
+                  </span>
                 );
               }
-            )}
 
-            {/* NEXT */}
+              return (
+                <button
+                  type="button"
+                  key={page}
+                  className={
+                    currentPage === page ? "active-page" : ""
+                  }
+                  onClick={() => changePage(page)}
+                >
+                  {page}
+                </button>
+              );
+            })}
 
             <button
               type="button"
-              disabled={
-                currentPage ===
-                totalPages
-              }
-              onClick={() =>
-                changePage(
-                  currentPage +
-                    1
-                )
-              }
+              disabled={currentPage === totalPages}
+              onClick={() => changePage(currentPage + 1)}
             >
               Next &gt;
             </button>
-
           </div>
-
         )}
-
       </div>
-
     </section>
   );
 }

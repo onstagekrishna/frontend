@@ -1,0 +1,628 @@
+
+/* =========================================
+   NEW PRODUCT SLIDER - FULL WIDTH RESPONSIVE
+========================================= */
+
+.np-section,
+.np-section *,
+.np-section *::before,
+.np-section *::after {
+  box-sizing: border-box;
+}
+
+.np-section {
+  width: 100%;
+  max-width: 100%;
+  padding: 42px 0;
+  margin: 0;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Full-width container like navbar sections */
+.np-container {
+  width: 100%;
+  max-width: none;
+  padding-left: clamp(16px, 2.75vw, 48px);
+  padding-right: clamp(16px, 2.75vw, 48px);
+  margin: 0 auto;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.np-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 22px;
+}
+
+.np-eyebrow {
+  display: block;
+  margin: 0 0 6px;
+  color: #f7931e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.np-heading h2 {
+  margin: 0;
+  color: #151515;
+  line-height: 1.25;
+  font-weight: 700;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 43px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+
+/* =========================================
+   SLIDER NAVIGATION
+========================================= */
+
+.np-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.np-nav-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff;
+  color: #171717;
+  border: 1px solid #dedede;
+  border-radius: 0;
+
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.np-nav-btn:hover {
+  background: #f7931e;
+  border-color: #f7931e;
+  color: #fff;
+}
+
+/* =========================================
+   EMBLA CAROUSEL
+========================================= */
+
+.np-carousel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.np-carousel:active {
+  cursor: grabbing;
+}
+
+.np-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  margin-left: -12px;
+
+  touch-action: pan-y pinch-zoom;
+  backface-visibility: hidden;
+}
+
+.np-slide {
+  flex: 0 0 20%;
+  min-width: 0;
+  padding-left: 12px;
+  height: auto;
+}
+
+.np-card {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* =========================================
+   PRODUCT IMAGE
+========================================= */
+
+.np-image-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(170px, 17vw, 265px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  background: #d6d6d6;
+  isolation: isolate;
+}
+
+.np-product-image {
+  position: relative;
+  z-index: 1;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: clamp(8px, 1vw, 14px);
+
+  object-fit: contain;
+  mix-blend-mode: multiply;
+
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .np-card:hover .np-product-image {
+    transform: scale(1.035);
+  }
+}
+
+/* =========================================
+   NEW BADGE - SMALL
+========================================= */
+
+.np-section .np-image-wrap .np-new-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  right: auto;
+  bottom: auto;
+  z-index: 4;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 22px;
+  min-height: 22px;
+  padding: 0 8px;
+
+  background: #171717;
+  color: #fff;
+  border: 0;
+  border-radius: 3px;
+
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
+
+/* =========================================
+   WISHLIST - SMALL CIRCLE
+========================================= */
+
+.np-section .np-image-wrap .np-wishlist {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  left: auto;
+  bottom: auto;
+  z-index: 5;
+
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff;
+  color: #999;
+  border: 1px solid #dedede;
+  border-radius: 50%;
+
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+
+  box-shadow: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.np-section .np-image-wrap .np-wishlist svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+.np-section .np-image-wrap .np-wishlist.is-active {
+  background: #fff;
+  color: #e63946;
+  border-color: #dedede;
+}
+
+.np-section .np-image-wrap .np-wishlist.is-active svg {
+  color: #e63946;
+  fill: #e63946;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .np-section .np-image-wrap .np-wishlist:hover {
+    color: #e63946;
+    transform: scale(1.05);
+  }
+}
+
+.np-section .np-image-wrap .np-wishlist:focus,
+.np-section .np-image-wrap .np-wishlist:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.np-section .np-image-wrap .np-wishlist:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* =========================================
+   PRODUCT INFORMATION
+========================================= */
+
+.np-product-info {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 2px 5px;
+}
+
+.np-brand {
+  margin: 0 0 6px;
+  color: #777;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.np-product-name {
+  display: -webkit-box;
+  min-height: 40px;
+  margin: 0 0 9px;
+  overflow: hidden;
+
+  color: #171717;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Existing price classes */
+.np-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.np-selling-price {
+  color: #171717;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.np-old-price {
+  color: #888;
+  font-size: 12px;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+/* =========================================
+   LOADING / ERROR
+========================================= */
+
+.np-message {
+  width: 100%;
+  padding: 40px 15px;
+  color: #555;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* =========================================
+   LARGE DESKTOP - 5 CARDS
+========================================= */
+
+@media (min-width: 1441px) {
+  .np-container {
+    padding-left: clamp(30px, 3vw, 64px);
+    padding-right: clamp(30px, 3vw, 64px);
+  }
+
+  .np-slide {
+    flex-basis: 20%;
+  }
+
+  .np-image-wrap {
+    height: clamp(220px, 15vw, 300px);
+  }
+}
+
+/* =========================================
+   LAPTOP - 4 CARDS
+========================================= */
+
+@media (max-width: 1200px) {
+  .np-container {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .np-slide {
+    flex-basis: 25%;
+  }
+
+  .np-image-wrap {
+    height: clamp(170px, 20vw, 235px);
+  }
+}
+
+/* =========================================
+   TABLET LANDSCAPE - 3 CARDS
+========================================= */
+
+@media (max-width: 900px) {
+  .np-section {
+    padding: 34px 0;
+  }
+
+  .np-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .np-slide {
+    flex-basis: 33.333333%;
+  }
+
+  .np-image-wrap {
+    height: clamp(165px, 25vw, 225px);
+  }
+
+  .np-heading h2 {
+    font-size: 25px;
+  }
+}
+
+/* =========================================
+   MOBILE / SMALL TABLET - 2 CARDS
+========================================= */
+
+@media (max-width: 600px) {
+  .np-section {
+    padding: 28px 0;
+  }
+
+  .np-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .np-heading {
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .np-eyebrow {
+    margin-bottom: 5px;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .np-heading h2 {
+    font-size: 22px;
+  }
+
+  .np-navigation {
+    gap: 5px;
+  }
+
+  .np-nav-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 10px;
+  }
+
+  .np-track {
+    margin-left: -10px;
+  }
+
+  .np-slide {
+    flex-basis: 50%;
+    padding-left: 10px;
+  }
+
+  .np-image-wrap {
+    height: clamp(145px, 39vw, 205px);
+  }
+
+  .np-product-image {
+    padding: 7px;
+  }
+
+  .np-section .np-image-wrap .np-new-badge {
+    top: 7px;
+    left: 7px;
+    height: 20px;
+    min-height: 20px;
+    padding: 0 7px;
+    font-size: 7px;
+    letter-spacing: 0.5px;
+  }
+
+  .np-section .np-image-wrap .np-wishlist {
+    top: 7px;
+    right: 7px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  .np-section .np-image-wrap .np-wishlist svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .np-product-info {
+    padding-top: 10px;
+  }
+
+  .np-brand {
+    margin-bottom: 5px;
+    font-size: 9px;
+  }
+
+  .np-product-name {
+    min-height: 36px;
+    margin-bottom: 7px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .np-selling-price {
+    font-size: 14px;
+  }
+
+  .np-old-price {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .np-section {
+    padding: 24px 0;
+  }
+
+  .np-container {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .np-heading h2 {
+    font-size: 20px;
+  }
+
+  .np-slide {
+    flex-basis: 50%;
+  }
+
+  .np-image-wrap {
+    height: 145px;
+  }
+
+  .np-section .np-image-wrap .np-new-badge {
+    top: 6px;
+    left: 6px;
+    height: 19px;
+    min-height: 19px;
+    padding: 0 6px;
+    font-size: 7px;
+  }
+
+  .np-section .np-image-wrap .np-wishlist {
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
+  }
+
+  .np-section .np-image-wrap .np-wishlist svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .np-product-name {
+    font-size: 11px;
+  }
+}
+
+/* =========================================
+   VERY WIDE SCREENS
+========================================= */
+
+@media (min-width: 1920px) {
+  .np-container {
+    padding-left: 60px;
+    padding-right: 60px;
+  }
+
+  .np-image-wrap {
+    height: 300px;
+  }
+
+  .np-heading h2 {
+    font-size: 32px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .np-product-image,
+  .np-nav-btn,
+  .np-section .np-image-wrap .np-wishlist {
+    transition: none;
+  }
+}

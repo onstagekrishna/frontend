@@ -1,60 +1,90 @@
+
 import { useEffect, useState } from "react";
+import "./Numbercounter.css";
 
 function Counter({ target, suffix }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let start = 0;
-    const duration = 4500;
-    const increment = target / (duration / 20);
+    let startTime = null;
+    let animationFrame;
+    const duration = 2000;
 
-    const timer = setInterval(() => {
-      start += increment;
+    const animate = (timestamp) => {
+      if (startTime === null) startTime = timestamp;
 
-      if (start >= target) {
-        start = target;
-        clearInterval(timer);
+      const progress = Math.min(
+        (timestamp - startTime) / duration,
+        1
+      );
+
+      const easedProgress = 1 - Math.pow(1 - progress, 4);
+
+      setCount(Math.floor(easedProgress * target));
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animate);
+      } else {
+        setCount(target);
       }
+    };
 
-      setCount(Math.floor(start));
-    }, 20);
+    animationFrame = requestAnimationFrame(animate);
 
-    return () => clearInterval(timer);
+    return () => cancelAnimationFrame(animationFrame);
   }, [target]);
 
   return (
-    <h2>
-      {count}
+    <span className="number-counter-value">
+      {count.toLocaleString("en-IN")}
       {suffix}
-    </h2>
+    </span>
   );
 }
+
+const counterData = [
+  {
+    id: 1,
+    target: 500,
+    suffix: "K+",
+    label: "Satisfied Customers",
+  },
+  {
+    id: 2,
+    target: 1,
+    suffix: "M+",
+    label: "Orders Completed",
+  },
+  {
+    id: 3,
+    target: 5,
+    suffix: "K+",
+    label: "Products",
+  },
+  {
+    id: 4,
+    target: 30,
+    suffix: " Years+",
+    label: "For Musicians",
+  },
+];
 
 function Numbercounter() {
   return (
     <section className="number-counter-section">
-      <div className="number-counter-wrapper">
+      <div className="number-counter-container">
+        <div className="number-counter-wrapper">
+          {counterData.map((item, index) => (
+            <div className="number-counter-item" key={item.id}>
+              <Counter
+                target={item.target}
+                suffix={item.suffix}
+              />
 
-        <div className="number-counter-item">
-          <Counter target={5} suffix="K+" />
-          <p>Products Available</p>
+              <p>{item.label}</p>
+            </div>
+          ))}
         </div>
-
-        <div className="number-counter-item">
-          <Counter target={40} suffix="+" />
-          <p>Global Brands</p>
-        </div>
-
-        <div className="number-counter-item">
-          <Counter target={20} suffix="+" />
-          <p>Years of Excellence</p>
-        </div>
-
-        <div className="number-counter-item">
-          <Counter target={50} suffix="K+" />
-          <p>Happy Customers</p>
-        </div>
-
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { useSearch } from "../context/SearchContext";
 import { VscSearch } from "react-icons/vsc";
@@ -5,164 +6,196 @@ import { MdClose } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import "./SearchBar.css";
 
-
 function SearchBar({ onSelect }) {
-  const { setSearchQuery, handleSearch } = useSearch();
+  const {
+    setSearchQuery,
+    fetchSuggestions,
+    suggestions,
+    loadingSuggestions,
+  } = useSearch();
+
   const navigate = useNavigate();
 
   const [query, setQuery] = useState("");
   const [history, setHistory] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const wrapperRef = useRef(null);
   const inputRef = useRef(null);
+  const debounceRef = useRef(null);
 
-  const normalizeSearch = (value = "") =>
-    value
-      .toString()
-      .toLowerCase()
-      .replace(/[\s\-_./\\]+/g, "")
-      .replace(/[^a-z0-9]/g, "");
-
-  /* Load search history */
   useEffect(() => {
     try {
-      const savedHistory =
-        JSON.parse(localStorage.getItem("searchHistory")) || [];
-
-      if (Array.isArray(savedHistory)) {
-        setHistory(savedHistory);
-      }
+      const saved = JSON.parse(
+        localStorage.getItem("searchHistory") || "[]"
+      );
+      setHistory(Array.isArray(saved) ? saved : []);
     } catch {
       setHistory([]);
     }
   }, []);
 
-  /* Close history when clicked outside */
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleOutsideClick = (event) => {
       if (
         wrapperRef.current &&
         !wrapperRef.current.contains(event.target)
       ) {
         setShowHistory(false);
+        setShowSuggestions(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleOutsideClick);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
 
-  const saveSearchHistory = (searchTerm) => {
-    let savedHistory = [];
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+
+    const term = query.trim();
+
+    if (term.length < 2) {
+      setShowSuggestions(false);
+      return;
+    }
+
+    debounceRef.current = setTimeout(() => {
+      setShowHistory(false);
+      setShowSuggestions(true);
+      setActiveIndex(-1);
+      fetchSuggestions(term);
+    }, 250);
+
+    return () => clearTimeout(debounceRef.current);
+  }, [query]);
+
+  const saveHistory = (term) => {
+    let saved = [];
 
     try {
-      savedHistory =
-        JSON.parse(localStorage.getItem("searchHistory")) || [];
+      saved = JSON.parse(
+        localStorage.getItem("searchHistory") || "[]"
+      );
     } catch {
-      savedHistory = [];
+      saved = [];
     }
 
-    if (!Array.isArray(savedHistory)) {
-      savedHistory = [];
-    }
+    if (!Array.isArray(saved)) saved = [];
 
-    savedHistory = savedHistory.filter(
-      (item) =>
-        normalizeSearch(item) !== normalizeSearch(searchTerm)
+    const normalized = (value) =>
+      String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    saved = saved.filter(
+      (item) => normalized(item) !== normalized(term)
     );
 
-    savedHistory.unshift(searchTerm);
-    savedHistory = savedHistory.slice(0, 10);
+    saved.unshift(term);
+    saved = saved.slice(0, 10);
 
-    localStorage.setItem(
-      "searchHistory",
-      JSON.stringify(savedHistory)
-    );
-
-    setHistory(savedHistory);
+    localStorage.setItem("searchHistory", JSON.stringify(saved));
+    setHistory(saved);
   };
 
-  const removeHistory = (searchItem) => {
-    const updatedHistory = history.filter(
-      (item) => item !== searchItem
-    );
+  const removeHistory = (term) => {
+    const updated = history.filter((item) => item !== term);
 
-    setHistory(updatedHistory);
+    setHistory(updated);
+    localStorage.setItem("searchHistory", JSON.stringify(updated));
 
-    localStorage.setItem(
-      "searchHistory",
-      JSON.stringify(updatedHistory)
-    );
-
-    if (updatedHistory.length === 0) {
-      setShowHistory(false);
-    }
+    if (!updated.length) setShowHistory(false);
   };
 
-  const closeKeyboardAndSearch = () => {
-    requestAnimationFrame(() => {
-      inputRef.current?.blur();
-    });
+  const getSuggestionLabel = (item) => {
+    if (typeof item === "string") return item;
+
+    return (
+      item?.suggestionLabel ||
+      item?.Product_Name ||
+      item?.product_name ||
+      item?.productName ||
+      item?.Brand_Name ||
+      item?.brand_name ||
+      item?.product_id ||
+      item?.SKU ||
+      ""
+    );
   };
 
-  const handleSearchClick = (searchTerm) => {
-    const originalQuery = searchTerm.trim();
+  const runSearch = (value) => {
+    const term = String(value || "").trim();
 
-    if (!originalQuery) {
+    if (!term) {
       inputRef.current?.focus();
       return;
     }
 
-    const normalizedQuery = normalizeSearch(originalQuery);
-
-    saveSearchHistory(originalQuery);
-
-    setSearchQuery(normalizedQuery);
-
-    const compactModel =
-      normalizedQuery.match(/^([a-z]+)(\d.*)$/);
-
-    const backendQuery = compactModel
-      ? compactModel[1]
-      : originalQuery;
-
-    handleSearch(backendQuery);
-
-    setShowHistory(false);
+    saveHistory(term);
+    setSearchQuery(term);
     setQuery("");
+    setShowHistory(false);
+    setShowSuggestions(false);
+    setActiveIndex(-1);
 
-    closeKeyboardAndSearch();
+    // SearchPage reads q from the URL and fetches the products.
+    navigate(`/search?q=${encodeURIComponent(term)}`);
 
     onSelect?.();
-
-    navigate(
-      `/search?q=${encodeURIComponent(originalQuery)}`
-    );
+    inputRef.current?.blur();
   };
 
-  const handleInputChange = (e) => {
-    const value = e.target.value;
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      setShowSuggestions(false);
+      setShowHistory(false);
+      return;
+    }
 
-    setQuery(value);
-    setSearchQuery(normalizeSearch(value));
-  };
+    if (event.key === "ArrowDown" && showSuggestions) {
+      event.preventDefault();
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleSearchClick(query);
+      if (suggestions.length) {
+        setActiveIndex((previous) =>
+          previous >= suggestions.length - 1 ? 0 : previous + 1
+        );
+      }
+      return;
+    }
+
+    if (event.key === "ArrowUp" && showSuggestions) {
+      event.preventDefault();
+
+      if (suggestions.length) {
+        setActiveIndex((previous) =>
+          previous <= 0 ? suggestions.length - 1 : previous - 1
+        );
+      }
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+
+      if (
+        showSuggestions &&
+        activeIndex >= 0 &&
+        suggestions[activeIndex]
+      ) {
+        runSearch(getSuggestionLabel(suggestions[activeIndex]));
+      } else {
+        // Enter without selecting a suggestion searches the typed query.
+        runSearch(query);
+      }
     }
   };
 
   return (
-    <div
-      className="kr-search-wrapper"
-      ref={wrapperRef}
-    >
+    <div className="kr-search-wrapper" ref={wrapperRef}>
       <div className="kr-search-box">
         <input
           ref={inputRef}
@@ -176,29 +209,123 @@ function SearchBar({ onSelect }) {
           autoCapitalize="none"
           spellCheck={false}
           className="kr-search-input"
-          onChange={handleInputChange}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSearchQuery(event.target.value);
+            setShowHistory(false);
+          }}
           onFocus={() => {
-            if (history.length > 0) {
+            if (query.trim().length >= 2) {
+              setShowSuggestions(true);
+            } else if (history.length) {
               setShowHistory(true);
             }
           }}
           onKeyDown={handleKeyDown}
+          aria-label="Search products"
+          aria-expanded={showSuggestions}
         />
 
-        <button
-          type="button"
-          className="kr-search-btn"
-          aria-label="Search"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => handleSearchClick(query)}
-        >
-          <img
-            src="https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/3rd%20brand/download.gif"
-            alt="Search"
-            className="kr-search-gif"
-          />
-        </button>
+        {query ? (
+          <button
+            type="button"
+            className="kr-search-btn"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              setSearchQuery("");
+              setShowSuggestions(false);
+              inputRef.current?.focus();
+            }}
+          >
+            <MdClose />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="kr-search-btn"
+            aria-label="Search"
+            onClick={() => runSearch(query)}
+          >
+            <VscSearch />
+          </button>
+        )}
       </div>
+
+      {showSuggestions && (
+        <div className="kr-search-history kr-suggestions-panel">
+          {loadingSuggestions ? (
+            <div className="kr-history-item">
+              Searching products...
+            </div>
+          ) : suggestions.length > 0 ? (
+            <>
+              <div className="kr-suggestion-heading">
+                PRODUCTS &amp; BRANDS
+              </div>
+
+              {suggestions.map((item, index) => {
+                const label = getSuggestionLabel(item);
+
+                if (!label) return null;
+
+                const brand =
+                  typeof item === "object"
+                    ? item?.suggestionBrand || item?.Brand_Name || ""
+                    : "";
+
+                return (
+                  <button
+                    type="button"
+                    key={`${label}-${index}`}
+                    className={`kr-history-item kr-product-suggestion ${
+                      activeIndex === index ? "active" : ""
+                    }`}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => runSearch(label)}
+                  >
+                    <span className="kr-suggestion-icon">
+                      <VscSearch />
+                    </span>
+
+                    <span className="kr-suggestion-copy">
+                      <strong>{label}</strong>
+                      {brand && brand !== label && (
+                        <small>{brand}</small>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className="kr-search-all"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => runSearch(query)}
+              >
+                Search for "{query}" →
+              </button>
+            </>
+          ) : (
+            <div className="kr-no-suggestions">
+              <VscSearch />
+              <strong>No exact match found</strong>
+              <span>Try a product name, brand or model number.</span>
+
+              <button
+                type="button"
+                className="kr-search-all"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => runSearch(query)}
+              >
+                Search for "{query}" →
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {showHistory && history.length > 0 && (
         <div className="kr-search-history">
@@ -210,10 +337,8 @@ function SearchBar({ onSelect }) {
               <button
                 type="button"
                 className="kr-history-left"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() =>
-                  handleSearchClick(item)
-                }
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => runSearch(item)}
               >
                 <VscSearch />
                 <span>{item}</span>
@@ -223,10 +348,7 @@ function SearchBar({ onSelect }) {
                 type="button"
                 className="kr-history-delete"
                 aria-label={`Remove ${item}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeHistory(item);
-                }}
+                onClick={() => removeHistory(item)}
               >
                 <MdClose />
               </button>

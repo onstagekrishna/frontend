@@ -1,18 +1,28 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useRef } from "react";
 import { useSearch } from "../context/SearchContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../utils/slugify";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  IoHomeOutline,
+  IoRefreshOutline,
+  IoSearchOutline,
+} from "react-icons/io5";
+
+import {
   addToWishlist,
   removeFromWishlist,
 } from "../Redux/Slices/WishlistSlice";
 
+import "./SearchPage.css";
+
 export default function SearchPage() {
   const {
-    searchResults,
+    searchResults = [],
     loading,
+    noResultsFound,
+    searchError,
     setSearchQuery,
     handleSearch,
   } = useSearch();
@@ -21,343 +31,180 @@ export default function SearchPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const lastSearchRef = useRef("");
+
   const wishlistItems = useSelector(
     (state) => state.Wishlist?.items || []
   );
 
-  /* ================= NORMALIZE ================= */
+  const params = new URLSearchParams(location.search);
+  const query = (params.get("q") || "").trim();
 
-  const normalizeText = (value = "") =>
-    String(value)
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "")
-      .trim();
-
-  /* ================= URL SEARCH ================= */
-
+  // Search when the URL query changes
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const query = (params.get("q") || "").trim();
+    if (!query) {
+      lastSearchRef.current = "";
+      return;
+    }
 
-    if (!query) return;
+    if (lastSearchRef.current === location.search) return;
 
-    const normalizedQuery = normalizeText(query);
+    lastSearchRef.current = location.search;
 
-    setSearchQuery(normalizedQuery);
+    setSearchQuery(query);
+    handleSearch(query);
+  }, [location.search, query, setSearchQuery, handleSearch]);
 
-    /*
-      MG30 / MG-30 / MG 30
-      ↓
-      mg30
-      ↓
-      backend search = mg
-      ↓
-      MG products milenge
-      ↓
-      frontend MG-30 filter karega
-    */
+  // Product ID
+  const getProductId = (item) =>
+    item?.product_id ??
+    item?._id ??
+    item?.id ??
+    item?.Product_ID ??
+    null;
 
-    const compactModel = normalizedQuery.match(
-      /^([a-z]+)(\d.*)$/
+  // Product name
+  const getProductName = (item) =>
+    item?.Product_Name ||
+    item?.product_name ||
+    item?.productName ||
+    item?.Name ||
+    item?.name ||
+    "";
+
+  // Brand
+  const getProductBrand = (item) =>
+    item?.Brand_Name ||
+    item?.Brand ||
+    item?.brand_name ||
+    item?.brand ||
+    "";
+
+  // Model number
+  const getProductModel = (item) =>
+    item?.Model_number ||
+    item?.Model_Number ||
+    item?.model_number ||
+    item?.model ||
+    "";
+
+  // Category
+  const getProductCategory = (item) =>
+    item?.Product_Subcategory ||
+    item?.Product_Category ||
+    item?.Category ||
+    item?.category ||
+    "";
+
+  // Product image
+  const getProductImage = (item) =>
+    item?.image_01 ||
+    item?.Product_Image ||
+    item?.product_image ||
+    item?.image ||
+    item?.Image ||
+    "/no-image.png";
+
+  // MRP
+  const getProductMRP = (item) =>
+    Math.round(
+      Number(item?.MRP ?? item?.mrp ?? 0)
     );
 
-    if (compactModel) {
-      handleSearch(compactModel[1]);
-    } else {
-      handleSearch(query);
-    }
-  }, [location.search]);
-
-  /* ================= CURRENT QUERY ================= */
-
-  const searchQuery = useMemo(() => {
-    const params = new URLSearchParams(location.search);
-
-    return normalizeText(
-      params.get("q") || ""
+  // Original/cut price
+  const getProductCutPrice = (item) =>
+    Math.round(
+      Number(
+        item?.Product_price ??
+        item?.product_price ??
+        item?.selling_price ??
+        item?.price ??
+        0
+      )
     );
-  }, [location.search]);
 
-  /* ================= SMART FILTER ================= */
+  // Wishlist check
+  const isProductWishlisted = (product) => {
+    const productId = getProductId(product);
 
-  const filteredSearchResults = useMemo(() => {
-    if (!Array.isArray(searchResults)) {
-      return [];
-    }
+    if (!productId) return false;
 
-    if (!searchQuery) {
-      return searchResults;
-    }
-
-    const params = new URLSearchParams(location.search);
-    const originalQuery =
-      params.get("q") || "";
-
-    const queryWords = originalQuery
-      .toLowerCase()
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map(normalizeText)
-      .filter(Boolean);
-
-    const results = searchResults
-      .map((item) => {
-        if (!item) return null;
-
-        /* ================= SEARCH FIELDS ================= */
-
-        const brand = normalizeText(
-          item.Brand_Name ||
-          item.Brand ||
-          item.brand ||
-          item.brand_name
-        );
-
-        const name = normalizeText(
-          item.Product_Name ||
-          item.product_name ||
-          item.Name
-        );
-
-        const model = normalizeText(
-          item.Model_number ||
-          item.Model_Number ||
-          item.model_number ||
-          item.model
-        );
-
-        const category = normalizeText(
-          item.Product_Category ||
-          item.product_category ||
-          item.Category
-        );
-
-        const subCategory = normalizeText(
-          item.Product_Subcategory ||
-          item.product_subcategory ||
-          item.Subcategory
-        );
-
-        const description = normalizeText(
-          item.Product_Description ||
-          item.product_description ||
-          item.description ||
-          item.Description
-        );
-
-        const productType = normalizeText(
-          item.Product_Type ||
-          item.product_type ||
-          item.Type
-        );
-
-        const sku = normalizeText(
-          item.SKU ||
-          item.sku ||
-          item.Product_Code ||
-          item.product_code
-        );
-
-        /* ================= ALL SEARCHABLE DATA ================= */
-
-        const searchableText = [
-          brand,
-          name,
-          model,
-          category,
-          subCategory,
-          description,
-          productType,
-          sku,
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        /* ================= DIRECT MATCH ================= */
-
-        const directMatch =
-          searchableText.includes(searchQuery);
-
-        /* ================= WORD MATCH ================= */
-
-        const allWordsMatch =
-          queryWords.length > 0 &&
-          queryWords.every((word) =>
-            searchableText.includes(word)
-          );
-
-        if (!directMatch && !allWordsMatch) {
-          return null;
-        }
-
-        /* ================= SCORE ================= */
-
-        let score = 0;
-
-        if (model === searchQuery) {
-          score += 250;
-        }
-
-        if (name === searchQuery) {
-          score += 220;
-        }
-
-        if (model.includes(searchQuery)) {
-          score += 180;
-        }
-
-        if (name.includes(searchQuery)) {
-          score += 150;
-        }
-
-        if (brand === searchQuery) {
-          score += 100;
-        }
-
-        if (brand.includes(searchQuery)) {
-          score += 80;
-        }
-
-        if (category === searchQuery) {
-          score += 70;
-        }
-
-        if (category.includes(searchQuery)) {
-          score += 60;
-        }
-
-        if (subCategory.includes(searchQuery)) {
-          score += 50;
-        }
-
-        if (sku.includes(searchQuery)) {
-          score += 40;
-        }
-
-        if (description.includes(searchQuery)) {
-          score += 20;
-        }
-
-        /* ================= GUITAR SEARCH ================= */
-
-        if (
-          searchQuery === "guitar" ||
-          searchQuery === "guitars"
-        ) {
-          const accessoryWords = [
-            "string",
-            "strings",
-            "cable",
-            "cables",
-            "strap",
-            "straps",
-            "pickup",
-            "pick",
-            "capo",
-            "case",
-            "cover",
-            "stand",
-            "bag",
-            "gigbag",
-            "accessories",
-          ];
-
-          const isActualGuitar =
-            name.includes("guitar") ||
-            category.includes("guitar") ||
-            subCategory.includes("guitar");
-
-          const isAccessory =
-            accessoryWords.some(
-              (word) =>
-                name.includes(word) ||
-                category.includes(word) ||
-                subCategory.includes(word)
-            );
-
-          if (isActualGuitar) {
-            score += 100;
-          }
-
-          if (isAccessory) {
-            score -= 100;
-          }
-        }
-
-        return {
-          item,
-          score,
-        };
-      })
-      .filter(Boolean)
-      .sort((a, b) => b.score - a.score)
-      .map((result) => result.item);
-
-    return results;
-  }, [
-    searchResults,
-    searchQuery,
-    location.search,
-  ]);
-
-  /* ================= PRODUCT CLICK ================= */
-
-  const handleProductClick = (product) => {
-    if (!product) return;
-
-    const identifier =
-      slugify(product.Product_Name) ||
-      product.product_id;
-
-    if (!identifier) return;
-
-    navigate(
-      `/productDetails/${identifier}`,
-      {
-        state: product,
-      }
+    return wishlistItems.some(
+      (wish) =>
+        String(getProductId(wish)) === String(productId)
     );
   };
 
-  /* ================= LOADING ================= */
+  // Open product details
+  const handleProductClick = (product) => {
+    const productId = getProductId(product);
+    const productName = getProductName(product);
 
-  if (loading) {
-    return (
-      <h2
-        style={{
-          textAlign: "center",
-          padding: "60px 20px",
-        }}
-      >
-        Loading...
-      </h2>
-    );
-  }
+    const identifier =
+      slugify(productName) || productId;
 
-  /* ================= NO PRODUCTS ================= */
+    if (!identifier) return;
 
-  if (
-    !loading &&
-    filteredSearchResults.length === 0
-  ) {
-    const originalQuery =
-      new URLSearchParams(
-        location.search
-      ).get("q") || "";
+    navigate(`/productDetails/${identifier}`, {
+      state: product,
+    });
+  };
 
+  // Add/remove wishlist
+  const toggleWishlist = (event, product) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const productId = getProductId(product);
+
+    if (!productId) return;
+
+    const alreadyWishlisted =
+      isProductWishlisted(product);
+
+    if (alreadyWishlisted) {
+      dispatch(removeFromWishlist(productId));
+
+      if (typeof window.showNotification === "function") {
+        window.showNotification(
+          "Removed from Wishlist",
+          "info"
+        );
+      }
+    } else {
+      dispatch(
+        addToWishlist({
+          ...product,
+          product_id: productId,
+        })
+      );
+
+      if (typeof window.showNotification === "function") {
+        window.showNotification(
+          "Added to Wishlist",
+          "success"
+        );
+      }
+    }
+  };
+
+  // Retry search
+  const retrySearch = () => {
+    if (!query || loading) return;
+
+    lastSearchRef.current = location.search;
+    setSearchQuery(query);
+    handleSearch(query);
+  };
+
+  // No search query
+  if (!query) {
     return (
       <div className="no-products-found">
-        <img
-          src="https://pub-1cfbd62bb18344a08190c13684f63517.r2.dev/274/Gemini_Generated_Image_juv4kfjuv4kfjuv4%201-Photoroom.png"
-          alt="No products"
-          className="no-products-img"
-        />
-
-        <h2>No Products Found</h2>
+        <h2>Search Products</h2>
 
         <p>
-          No products found for "{originalQuery}"
+          Enter a product, brand or model in the search bar.
         </p>
 
         <button
@@ -370,255 +217,205 @@ export default function SearchPage() {
     );
   }
 
-  /* ================= PRODUCTS ================= */
+  // Loading state
+  if (loading) {
+    return (
+      <section className="ecom-products-section search-page">
+        <div className="container">
+          <h2 className="ecom-products-heading">
+            Search Results for "{query}"
+          </h2>
 
-  return (
-    <section className="ecom-products-section">
-      <div className="container">
+          <p className="search-loading">
+            Searching products...
+          </p>
+        </div>
+      </section>
+    );
+  }
 
-        <h2 className="ecom-products-heading">
-          Search Results
+  // No results / API error
+
+  if (
+    searchError ||
+    noResultsFound ||
+    !searchResults.length
+  ) {
+    const isError = Boolean(searchError);
+
+    return (
+      <div className="no-products-found">
+        <div className="search-error-icon" aria-hidden="true">
+          <IoSearchOutline />
+        </div>
+
+        <h2>
+          {isError ? "Search Unavailable" : "No Products Found"}
         </h2>
 
+        <p>
+          {isError
+            ? typeof searchError === "string"
+              ? searchError
+              : "Products could not be loaded. Please check your connection and try again."
+            : `No products found for "${query}". Try another search.`}
+        </p>
+
+        <div className="search-error-actions">
+          <button
+            type="button"
+            className="back-home-btn"
+            onClick={() => navigate("/")}
+          >
+            <IoHomeOutline />
+            <span>Back to Home</span>
+          </button>
+
+          <button
+            type="button"
+            className="back-home-btn search-retry-btn"
+            onClick={retrySearch}
+            disabled={loading}
+          >
+            <IoRefreshOutline />
+            <span>Try Again</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+
+  // Search results
+  return (
+    <section className="ecom-products-section search-page">
+      <div className="container">
+        {/* Search heading */}
+        <div className="search-results-top">
+          <div>
+            <div className="search-breadcrumb">
+              <span onClick={() => navigate("/")}>
+                Home
+              </span>
+
+              <span>›</span>
+
+              <span>Search</span>
+            </div>
+
+            <h2 className="ecom-products-heading">
+              Search Results for "{query}"
+            </h2>
+          </div>
+
+          <div className="search-results-count">
+            {searchResults.length} Results
+          </div>
+        </div>
+
+        {/* Product grid */}
         <div className="ecom-products-grid">
+          {searchResults.map((item, index) => {
+            if (!item) return null;
 
-          {filteredSearchResults.map(
-            (item, index) => {
+            const productId =
+              getProductId(item) || `search-product-${index}`;
 
-              if (!item) return null;
+            const brand = getProductBrand(item);
+            const name = getProductName(item);
+            const model = getProductModel(item);
+            const category = getProductCategory(item);
+            const image = getProductImage(item);
 
-              const brand =
-                item?.Brand_Name ||
-                item?.Brand ||
-                item?.brand ||
-                "";
+            const mrp = getProductMRP(item);
+            const cutPrice = getProductCutPrice(item);
 
-              const type =
-                item?.Product_Subcategory ||
-                item?.Product_Category ||
-                item?.Category ||
-                "";
+            const isWishlisted =
+              isProductWishlisted(item);
 
-              const name =
-                item?.Product_Name ||
-                item?.product_name ||
-                "";
-
-              const model =
-                item?.Model_number ||
-                item?.Model_Number ||
-                item?.model_number ||
-                item?.model ||
-                "";
-
-              const mrp = Math.round(
-                Number(item?.MRP || 0)
-              );
-
-              const oldPrice = Math.round(
-                Number(
-                  item?.Product_price || 0
-                )
-              );
-
-              const image =
-                item?.image_01 ||
-                item?.Product_Image ||
-                item?.image ||
-                "/no-image.png";
-
-              const id =
-                item?.product_id ||
-                item?._id ||
-                item?.id;
-
-              /* ================= WISHLIST ================= */
-
-              const isWishlisted =
-                Array.isArray(wishlistItems) &&
-                wishlistItems.some(
-                  (w) =>
-                    String(
-                      w?.product_id ||
-                      w?._id ||
-                      w?.id
-                    ) === String(id)
-                );
-
-              return (
-                <div
-                  className="ecom-product-card"
-                  key={id || index}
-                  onClick={() =>
-                    handleProductClick(item)
+            return (
+              <article
+                className="ecom-product-card"
+                key={productId}
+                onClick={() => handleProductClick(item)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" ||
+                    event.key === " "
+                  ) {
+                    event.preventDefault();
+                    handleProductClick(item);
                   }
-                >
-
-                  {/* IMAGE */}
-
-                  <div
-                    className="ecom-product-img"
-                    style={{
-                      position: "relative",
+                }}
+              >
+                {/* Image and wishlist */}
+                <div className="ecom-product-img">
+                  <img
+                    src={image}
+                    alt={name || brand || "Product"}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src =
+                        "/no-image.png";
                     }}
-                  >
+                  />
 
-                    <img
-                      src={image}
-                      alt={
-                        name ||
-                        brand ||
-                        "Product"
-                      }
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.src =
-                          "/no-image.png";
-                      }}
-                    />
-
-                    {/* WISHLIST */}
-
-                    <div
-                      className={`wishlist-box ${
-                        isWishlisted
-                          ? "active"
-                          : ""
+                  <button
+                    type="button"
+                    className={`wishlist-box ${isWishlisted ? "active" : ""
                       }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-
-                        if (!id) return;
-
-                        if (isWishlisted) {
-                          dispatch(
-                            removeFromWishlist(id)
-                          );
-
-                          if (
-                            typeof window.showNotification ===
-                            "function"
-                          ) {
-                            window.showNotification(
-                              "Removed from Wishlist",
-                              "info"
-                            );
-                          }
-                        } else {
-                          dispatch(
-                            addToWishlist({
-                              ...item,
-                              product_id: id,
-                            })
-                          );
-
-                          if (
-                            typeof window.showNotification ===
-                            "function"
-                          ) {
-                            window.showNotification(
-                              "Added to Wishlist",
-                              "success"
-                            );
-                          }
-                        }
-                      }}
-                    >
-
-                      {isWishlisted ? (
-                        <IoIosHeart
-                          size={22}
-                          color="red"
-                        />
-                      ) : (
-                        <IoIosHeartEmpty
-                          size={22}
-                        />
-                      )}
-
-                    </div>
-
-                  </div>
-
-                  {/* PRODUCT INFO */}
-
-                  <div className="ecom-product-info">
-
-                    {/* BRAND + RATING */}
-
-                    <div className="ecom-brand-row">
-
-                      <h5 className="ecom-brand">
-                        {brand}
-                      </h5>
-
-                      {Number(
-                        item?.totalReviews || 0
-                      ) > 0 &&
-                        Number(
-                          item?.averageRating || 0
-                        ) > 0 && (
-
-                          <span className="ecom-rating">
-
-                            <span className="rating-star">
-                              ★
-                            </span>
-
-                            {Number(
-                              item.averageRating
-                            ).toFixed(1)}
-
-                            <span className="rating-count">
-                              ({item.totalReviews})
-                            </span>
-
-                          </span>
-                        )}
-
-                    </div>
-
-                    {/* MODEL */}
-
-                    <p className="ecom-model">
-                      Model - {model}
-                    </p>
-
-                    {/* CATEGORY */}
-
-                    <p className="ecom-type">
-                      {type}
-                    </p>
-
-                    {/* PRICE */}
-
-                    <div className="ecom-price-box">
-
-                      <span className="ecom-price">
-                        MRP ₹
-                        {mrp.toLocaleString(
-                          "en-IN"
-                        )}
-                      </span>
-
-                      {oldPrice > mrp && (
-                        <span className="ecom-old-price">
-                          ₹
-                          {oldPrice.toLocaleString(
-                            "en-IN"
-                          )}
-                        </span>
-                      )}
-
-                    </div>
-
-                  </div>
-
+                    aria-label={
+                      isWishlisted
+                        ? "Remove from wishlist"
+                        : "Add to wishlist"
+                    }
+                    aria-pressed={isWishlisted}
+                    onClick={(event) =>
+                      toggleWishlist(event, item)
+                    }
+                  >
+                    {isWishlisted ? (
+                      <IoIosHeart className="wishlist-icon filled" />
+                    ) : (
+                      <IoIosHeartEmpty className="wishlist-icon" />
+                    )}
+                  </button>
                 </div>
-              );
-            }
-          )}
 
+                {/* Product details — same structure as category cards */}
+                <div className="ecom-product-info">
+                  <div className="ecom-brand-row">
+                    <h5 className="ecom-brand">
+                      {brand || "Brand"}
+                    </h5>
+                  </div>
+
+                  <p className="ecom-model">
+                    Model - {model || name || "N/A"}
+                  </p>
+
+                  <p className="ecom-type">
+                    {category || " "}
+                  </p>
+
+                  <div className="ecom-price-box">
+                    <span className="ecom-price">
+                      MRP ₹{mrp.toLocaleString("en-IN")}
+                    </span>
+
+                    {cutPrice > mrp && (
+                      <span className="ecom-old-price">
+                        ₹{cutPrice.toLocaleString("en-IN")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

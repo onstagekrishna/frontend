@@ -1,0 +1,227 @@
+
+/* ==========================================
+   ONSTAGE — SIMPLE BACKGROUND COUNTER
+========================================== */
+
+.number-counter-section {
+  width: 100%;
+  position: relative;
+  padding: 28px 0;
+  margin: 0;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      rgba(0, 0, 0, 0.76),
+      rgba(0, 0, 0, 0.76)
+    ),
+    url("https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Guitars%20Under%20Warm%20Studio%20Lights.png");
+
+  background-size: cover;
+  background-position: center 55%;
+  background-repeat: no-repeat;
+
+  box-sizing: border-box;
+}
+
+.number-counter-section *,
+.number-counter-section *::before,
+.number-counter-section *::after {
+  box-sizing: border-box;
+}
+
+/* Same responsive container */
+
+.number-counter-container {
+  width: calc(100% - 40px);
+  max-width: var(--container-width, 1400px);
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Four equal columns */
+
+.number-counter-wrapper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+}
+
+/* Individual counter */
+
+.number-counter-item {
+  min-width: 0;
+  padding: 0 20px;
+  text-align: center;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.number-counter-item:first-child {
+  padding-left: 0;
+}
+
+.number-counter-item:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+
+/* Number */
+
+.number-counter-value {
+  display: block;
+  color: #ffffff;
+
+  font-size: clamp(27px, 3vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label */
+
+.number-counter-item p {
+  margin: 0;
+  color: #ffffff;
+
+  font-size: clamp(12px, 1.35vw, 22px);
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ==========================================
+   LARGE DESKTOP
+========================================== */
+
+@media (min-width: 1600px) {
+  .number-counter-container {
+    width: calc(100% - 64px);
+  }
+}
+
+/* ==========================================
+   TABLET / SMALL DESKTOP
+========================================== */
+
+@media (max-width: 1250px) {
+  .number-counter-container {
+    width: calc(100% - 32px);
+  }
+
+  .number-counter-section {
+    padding: 25px 0;
+  }
+
+  .number-counter-item {
+    padding: 0 14px;
+  }
+
+  .number-counter-value {
+    font-size: clamp(25px, 3vw, 36px);
+  }
+
+  .number-counter-item p {
+    font-size: clamp(12px, 1.5vw, 17px);
+  }
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 700px) {
+  .number-counter-container {
+    width: calc(100% - 28px);
+  }
+
+  .number-counter-section {
+    padding: 22px 0;
+    background-position: center;
+  }
+
+  .number-counter-wrapper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 22px;
+  }
+
+  .number-counter-item {
+    padding: 5px 10px;
+    gap: 7px;
+  }
+
+  .number-counter-item:nth-child(2) {
+    border-right: none;
+  }
+
+  .number-counter-item:nth-child(3) {
+    border-right: 1px solid rgba(255, 255, 255, 0.24);
+  }
+
+  .number-counter-item:nth-child(4) {
+    border-right: none;
+  }
+
+  .number-counter-item:first-child,
+  .number-counter-item:last-child {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .number-counter-value {
+    font-size: clamp(25px, 6vw, 34px);
+    letter-spacing: -0.7px;
+  }
+
+  .number-counter-item p {
+    font-size: clamp(11px, 2.8vw, 14px);
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 380px) {
+  .number-counter-container {
+    width: calc(100% - 20px);
+  }
+
+  .number-counter-section {
+    padding: 19px 0;
+  }
+
+  .number-counter-wrapper {
+    row-gap: 18px;
+  }
+
+  .number-counter-item {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .number-counter-value {
+    font-size: 24px;
+  }
+
+  .number-counter-item p {
+    font-size: 11px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .number-counter-section {
+    scroll-behavior: auto;
+  }
+}

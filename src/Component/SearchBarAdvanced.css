@@ -1,0 +1,200 @@
+
+/* Advanced OnStage live-search styles.
+   Add this file import after Header.css in Header.jsx. */
+.oh-search-advanced {
+  position: relative;
+  z-index: 1005;
+}
+.oh-search-advanced .oh-search {
+  position: relative;
+  z-index: 1007;
+}
+.oh-search-advanced .oh-search input {
+  min-width: 0;
+}
+.oh-suggestions-advanced {
+  position: absolute;
+  z-index: 1010;
+  top: calc(100% + 9px);
+  left: 0;
+  right: 0;
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  color: #172033;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 16px 45px rgba(15, 23, 42, .18);
+  padding: 10px;
+}
+.oh-suggestions-advanced .oh-suggestion-section + .oh-suggestion-section {
+  border-top: 1px solid #edf0f4;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.oh-suggestions-advanced .oh-suggestion-heading {
+  margin: 7px 10px;
+  color: #7b8494;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+.oh-suggestions-advanced .oh-suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.oh-suggestions-advanced .oh-suggestion-item:hover,
+.oh-suggestions-advanced .oh-suggestion-item.is-active {
+  background: #f3f6fa;
+}
+.oh-suggestions-advanced .oh-suggestion-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #566274;
+  background: #f1f3f6;
+}
+.oh-suggestions-advanced .oh-suggestion-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.oh-suggestions-advanced .oh-suggestion-copy strong {
+  color: #172033;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.oh-suggestions-advanced .oh-suggestion-copy small {
+  color: #7b8494;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.oh-suggestions-advanced .oh-suggestion-arrow {
+  flex: 0 0 auto;
+  color: #929baa;
+  font-size: 12px;
+}
+.oh-suggestions-advanced .oh-product-suggestion {
+  font: inherit;
+  font-family: inherit;
+}
+.oh-suggestions-advanced .oh-suggestion-product-image,
+.oh-suggestions-advanced .oh-suggestion-product-placeholder {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border: 1px solid #edf0f4;
+  border-radius: 7px;
+  background: #fff;
+}
+.oh-suggestions-advanced .oh-suggestion-product-placeholder {
+  display: grid;
+  place-items: center;
+  color: #8a94a5;
+}
+.oh-suggestions-advanced .oh-suggestion-price {
+  flex: 0 0 auto;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.oh-search-loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  color: #6b7280;
+  font-size: 12px;
+}
+.oh-search-loading span {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #d7dce4;
+  border-top-color: #172033;
+  border-radius: 50%;
+  animation: oh-search-spin .7s linear infinite;
+}
+@keyframes oh-search-spin { to { transform: rotate(360deg); } }
+.oh-suggestions-advanced .oh-no-suggestions {
+  padding: 24px 12px;
+  text-align: center;
+  color: #7b8494;
+}
+.oh-suggestions-advanced .oh-no-suggestions p {
+  margin: 8px 0 4px;
+  color: #172033;
+  font-size: 13px;
+  font-weight: 650;
+}
+.oh-suggestions-advanced .oh-no-suggestions small {
+  font-size: 11px;
+}
+.oh-suggestions-advanced .oh-search-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 10px;
+  border: 0;
+  border-top: 1px solid #edf0f4;
+  border-radius: 0 0 8px 8px;
+  background: #fafbfc;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.oh-suggestions-advanced .oh-search-dismiss {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+.oh-search-advanced .oh-search-clear {
+  flex: 0 0 auto;
+}
+@media (max-width: 767px) {
+  .oh-suggestions-advanced {
+    top: calc(100% + 6px);
+    max-height: 65vh;
+    border-radius: 10px;
+    padding: 7px;
+  }
+  .oh-suggestions-advanced .oh-suggestion-item {
+    gap: 9px;
+    padding: 9px 7px;
+  }
+  .oh-suggestions-advanced .oh-suggestion-product-image,
+  .oh-suggestions-advanced .oh-suggestion-product-placeholder {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+}
