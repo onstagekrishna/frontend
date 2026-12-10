@@ -11,6 +11,7 @@ import {
   decreaseQty,
 } from "../Redux/Slices/CartSlice";
 import { useState } from "react";
+import "./CartPage.css";
 
 export default function CartPage() {
   const cartItems = useSelector((state) => state.Cart?.items || []);
@@ -81,6 +82,7 @@ export default function CartPage() {
         </p>
 
         <button
+          type="button"
           className="shop-now-btn"
           onClick={() => navigate("/")}
         >
@@ -148,6 +150,8 @@ export default function CartPage() {
                       <div className="qty">
 
                         <button
+                          type="button"
+                          aria-label="Decrease quantity"
                           onClick={() => {
                             if (item.quantity <= 1) {
                               setSelectedId(item.product_id);
@@ -164,6 +168,8 @@ export default function CartPage() {
                         <span>{item.quantity}</span>
 
                         <button
+                          type="button"
+                          aria-label="Increase quantity"
                           disabled={item.quantity >= stock}
                           className={item.quantity >= stock ? "disabled-btn" : ""}
                           onClick={() => dispatch(increaseQty(item.product_id))}
@@ -176,6 +182,7 @@ export default function CartPage() {
                       <div className="cart-actions">
 
                         <button
+                          type="button"
                           className="cart-heart"
                           title="Wishlist"
                           onClick={(e) => {
@@ -203,6 +210,7 @@ export default function CartPage() {
                         </button>
 
                         <button
+                          type="button"
                           className="cart-delete"
                           title="Remove"
                           onClick={() => {
@@ -273,7 +281,7 @@ export default function CartPage() {
                 placeholder="Enter Coupon"
               />
 
-              <button onClick={applyCoupon}>
+              <button type="button" onClick={applyCoupon}>
                 Apply
               </button>
             </div>
@@ -318,6 +326,7 @@ export default function CartPage() {
             </div>
 
             <button
+              type="button"
               className="order-btn"
               onClick={handlePlaceOrder}
             >

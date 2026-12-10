@@ -1,6 +1,14 @@
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useNavigate, Link } from "react-router-dom";
+import {
+  FaEye,
+  FaEyeSlash,
+  FaFacebookF,
+  FaInstagram,
+  FaXTwitter,
+} from "react-icons/fa6";
+import "./Signup.css";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -16,6 +24,12 @@ export default function Signup() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const notify = (message, type = "error") => {
+    window.showNotification
+      ? window.showNotification(message, type)
+      : alert(message);
+  };
+
   const handleSignup = async (e) => {
     e.preventDefault();
 
@@ -27,33 +41,41 @@ export default function Signup() {
       !password.trim() ||
       !confirmPassword.trim()
     ) {
-      window.showNotification?.("Please fill all fields", "error");
+      notify("Please fill all fields", "error");
+      return;
+    }
+
+    if (contactNumber.length !== 10) {
+      notify("Please enter a valid 10 digit mobile number", "error");
       return;
     }
 
     if (password !== confirmPassword) {
-      window.showNotification?.("Passwords do not match", "error");
+      notify("Passwords do not match", "error");
       return;
     }
 
     try {
       setLoading(true);
 
-      const response = await fetch("https://api.onstage.co.in/api/v1/send-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.trim(),
-        }),
-      });
+      const response = await fetch(
+        "https://api.onstage.co.in/api/v1/send-otp",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+          }),
+        }
+      );
 
       const data = await response.json();
       console.log("OTP Response:", data);
 
       if (!response.ok || !data.success) {
-        window.showNotification?.(data.message || "Failed to send OTP", "error");
+        notify(data.message || "Failed to send OTP", "error");
         return;
       }
 
@@ -71,124 +93,183 @@ export default function Signup() {
         })
       );
 
-      window.showNotification?.("OTP sent successfully", "success");
+      notify("OTP sent successfully", "success");
       navigate("/verify-otp");
-    } catch (err) {
-      console.log(err);
-      window.showNotification?.("Network error", "error");
+    } catch (error) {
+      console.error("SIGNUP ERROR:", error);
+      notify("Network error", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="custom-signup-container">
-      <video autoPlay muted loop playsInline className="background-video">
-        <source
-          src="https://pub-7a873ed9b69643f2a2859ab739e09ae3.r2.dev/45450-443133809_medium.mp4"
-          type="video/mp4"
-        />
-      </video>
+    <main className="onstage-auth-page onstage-signup-page">
 
-      <div className="custom-signup-form">
-        <img
-          src="https://res.cloudinary.com/dfilhi9ku/image/upload/v1758112097/Onstage-Logo-2019-2_2_pvggfn.png"
-          alt="Logo"
-          className="custom-signup-logo"
-        />
+      <div className="onstage-auth-empty" aria-hidden="true" />
 
-        <form onSubmit={handleSignup}>
-          <div className="custom-signup-row">
-            <input
-              type="text"
-              placeholder="First Name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
+      <section className="onstage-auth-panel">
+        <div className="onstage-auth-card onstage-signup-card">
+
+          <Link to="/" className="onstage-logo-link" aria-label="OnStage Home">
+            <img
+              src="https://res.cloudinary.com/dfilhi9ku/image/upload/v1758112097/Onstage-Logo-2019-2_2_pvggfn.png"
+              alt="OnStage"
+              className="onstage-form-logo"
             />
+          </Link>
 
-            <input
-              type="text"
-              placeholder="Last Name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
+          <h2 className="onstage-form-intro">
+            Create your OnStage account.
+          </h2>
+
+          <div className="onstage-auth-tabs">
+            <button type="button" onClick={() => navigate("/login")}>
+              LOGIN
+            </button>
+
+            <button type="button" className="active" aria-current="page">
+              REGISTER
+            </button>
           </div>
 
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <form className="onstage-login-form" onSubmit={handleSignup}>
 
-          <input
-            type="tel"
-            placeholder="Mobile Number"
-            value={contactNumber}
-            maxLength={10}
-            inputMode="numeric"
-            pattern="[0-9]*"
-            onChange={(e) => {
-              // Sirf numbers allow honge
-              const value = e.target.value.replace(/\D/g, "");
-              setContactNumber(value.slice(0, 10));
-            }}
-            onKeyDown={(e) => {
-              const allowedKeys = [
-                "Backspace",
-                "Delete",
-                "ArrowLeft",
-                "ArrowRight",
-                "Tab",
-              ];
+            <div className="onstage-signup-name-row">
+              <input
+                className="onstage-auth-input"
+                type="text"
+                placeholder="First Name"
+                autoComplete="given-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+              />
 
-              if (
-                !/[0-9]/.test(e.key) &&
-                !allowedKeys.includes(e.key)
-              ) {
-                e.preventDefault();
-              }
-            }}
-          />
+              <input
+                className="onstage-auth-input"
+                type="text"
+                placeholder="Last Name"
+                autoComplete="family-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+              />
+            </div>
 
-          <div className="password-field">
             <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              className="onstage-auth-input"
+              type="email"
+              placeholder="Enter Your email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
             />
 
-            <span onClick={() => setShowPassword(!showPassword)}>
-              {showPassword ? <FaEye /> : <FaEyeSlash />}
-            </span>
-          </div>
-
-          <div className="password-field">
             <input
-              type={showConfirmPassword ? "text" : "password"}
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="onstage-auth-input"
+              type="tel"
+              placeholder="Mobile Number"
+              autoComplete="tel-national"
+              value={contactNumber}
+              maxLength={10}
+              inputMode="numeric"
+              onChange={(e) => {
+                const value = e.target.value.replace(/\D/g, "");
+                setContactNumber(value.slice(0, 10));
+              }}
+              required
             />
 
-            <span onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
-              {showConfirmPassword ? <FaEye /> : <FaEyeSlash />}
-            </span>
-          </div>
+            <div className="onstage-password-wrap">
+              <input
+                className="onstage-auth-input"
+                type={showPassword ? "text" : "password"}
+                placeholder="Create Password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
 
-          <button type="submit" className="custom-signup-btn" disabled={loading}>
-            {loading ? "Sending OTP..." : "Get OTP"}
-          </button>
+              <button
+                type="button"
+                className="onstage-eye-button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
 
-          <p className="custom-signup-footer">
+            <div className="onstage-password-wrap">
+              <input
+                className="onstage-auth-input"
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="Confirm Password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+
+              <button
+                type="button"
+                className="onstage-eye-button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              className="onstage-signin-button"
+              disabled={loading}
+            >
+              {loading ? "Sending OTP..." : "Get OTP"}
+            </button>
+
+          </form>
+
+          <p className="onstage-signup-login-copy">
             Already have an account?{" "}
-            <span className="login-link" onClick={() => navigate("/login")}>
+            <button type="button" onClick={() => navigate("/login")}>
               Login here
-            </span>
+            </button>
           </p>
-        </form>
-      </div>
-    </div>
+
+          <div className="onstage-country-flag" aria-label="India">
+            🇮🇳
+          </div>
+
+          <p className="onstage-terms-copy">
+            By continuing, you agree to the{" "}
+            <a href="/terms-and-conditions">OnStage Terms of Use</a>.
+          </p>
+
+          <div className="onstage-social-links" aria-label="Social media">
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer">
+              <FaFacebookF />
+            </a>
+
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+              <FaInstagram />
+            </a>
+
+            <a href="https://x.com/" target="_blank" rel="noreferrer">
+              <FaXTwitter />
+            </a>
+
+            <span aria-label="OnStage">M</span>
+          </div>
+
+        </div>
+      </section>
+    </main>
   );
 }

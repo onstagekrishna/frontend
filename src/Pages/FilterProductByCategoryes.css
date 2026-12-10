@@ -638,3 +638,493 @@
     font-size: 10px;
   }
 }
+/* ---------------------------------------- */
+
+/* filter prodcut popup ) price  */
+
+/* Simple orange Enquire Now text on category product cards */
+.category-enquire-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #a77935;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  text-decoration: none;
+}
+.category-enquire-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: #a77935;
+  stroke-width: 2;
+}
+.category-enquire-text:hover {
+  color: #a77935;
+  text-decoration: underline;
+}
+
+/* Compact product enquiry popup */
+.price-enquiry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(8, 20, 30, .62);
+  backdrop-filter: blur(2px);
+}
+.price-enquiry-modal {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 16px 45px rgba(0,0,0,.2);
+  animation: enquiryPopupIn .2s ease-out;
+}
+@keyframes enquiryPopupIn {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.price-enquiry-close {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 29px;
+  height: 29px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f3f4;
+  color: #333;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+.price-enquiry-heading { margin: 0 30px 14px 0; }
+.price-enquiry-kicker {
+  display: block;
+  margin-bottom: 4px;
+  color: #a77935;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+}
+.price-enquiry-modal h2 {
+  margin: 0;
+  color: #142b3b;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.price-enquiry-product-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  padding: 10px 12px;
+  border: 1px solid #eee7dc;
+  border-radius: 6px;
+  background: #fbfaf8;
+}
+.price-enquiry-product-icon {
+  display: flex;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: #f0e7d9;
+  color: #946a2e;
+  font-size: 17px;
+}
+.price-enquiry-product-card strong {
+  display: block;
+  color: #273744;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.price-enquiry-product-card small {
+  display: block;
+  margin-top: 3px;
+  color: #7b8389;
+  font-size: 10px;
+}
+.price-enquiry-modal form { display: flex; flex-direction: column; gap: 9px; }
+.price-enquiry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.price-enquiry-modal input,
+.price-enquiry-modal textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #dce1e5;
+  border-radius: 5px;
+  outline: none;
+  color: #263642;
+  font: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.price-enquiry-modal input:focus,
+.price-enquiry-modal textarea:focus { border-color: #a77935; box-shadow: 0 0 0 2px rgba(167,121,53,.09); }
+.price-enquiry-modal textarea { resize: vertical; min-height: 55px; }
+.price-enquiry-note { margin: -3px 0 0; color: #858b90; font-size: 10px; }
+.price-enquiry-modal form > button[type="submit"] {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #a77935;
+  border-radius: 5px;
+  background: #a77935;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.price-enquiry-modal form > button[type="submit"]:hover { background: #8d642d; }
+.price-enquiry-modal form > button[type="submit"]:disabled { opacity: .65; cursor: not-allowed; }
+.category-enquiry-toast {
+  position: fixed;
+  z-index: 100000;
+  top: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 14px 17px;
+  border-left: 4px solid #229653;
+  border-radius: 6px;
+  background: #fff;
+  color: #24332b;
+  box-shadow: 0 8px 28px rgba(0,0,0,.16);
+  font-size: 14px;
+}
+.category-enquiry-toast button { border: 0; background: transparent; color: #555; font-size: 20px; cursor: pointer; }
+@media (max-width: 575px) {
+  .price-enquiry-modal { max-width: 360px; padding: 19px 16px; }
+  .price-enquiry-row { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .price-enquiry-modal input { padding: 9px; font-size: 11px; }
+  .category-enquiry-toast { top: 12px; right: 12px; }
+}
+@media (max-width: 360px) {
+  .price-enquiry-row { grid-template-columns: 1fr; }
+}
+
+
+/* =========================================================
+   CATEGORY PAGE — BREADCRUMB SPACING + PROFESSIONAL PAGINATION
+   Scope is limited to the category listing page.
+========================================================= */
+
+.ecom-products-section {
+  width: 100%;
+  padding: clamp(18px, 2.2vw, 30px) 0 44px;
+  background: #fff;
+}
+
+.ecom-products-section > .container {
+  width: min( calc(100% - 48px), 1500px );
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+.ecom-products-section .ecom-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin: 0 0 12px;
+  padding: 0;
+  color: #858585;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ecom-products-section .ecom-breadcrumb span {
+  cursor: pointer;
+  transition: color .18s ease;
+}
+
+.ecom-products-section .ecom-breadcrumb span:hover {
+  color: #a5844d;
+}
+
+.ecom-products-section .ecom-breadcrumb .active-breadcrumb {
+  color: #273746;
+  font-weight: 600;
+  cursor: default;
+}
+
+.ecom-products-section .ecom-products-heading {
+  margin: 0 0 20px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid #ececec;
+  color: #202b35;
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.35px;
+}
+
+.ecom-products-section .ecom-filter-row {
+  margin: 0 0 22px;
+}
+
+/* Pagination always follows the complete product grid / final product row. */
+.ecom-products-section .fpc-pagination-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  margin: 34px 0 8px;
+  padding: 18px 0 0;
+  border-top: 1px solid #e9e9e9;
+}
+
+.ecom-products-section .fpc-pagination-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ecom-products-section .fpc-pagination-caption {
+  color: #263746;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ecom-products-section .fpc-pagination-status {
+  color: #858b91;
+  font-size: 12px;
+}
+
+.ecom-products-section .fpc-pagination-status strong {
+  color: #354553;
+  font-weight: 700;
+}
+
+.ecom-products-section .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ecom-products-section .pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #e1e4e7;
+  border-radius: 7px;
+  background: #fff;
+  color: #3d4b56;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.ecom-products-section .pagination button:hover:not(:disabled):not(.active-page) {
+  color: #a5844d;
+  border-color: #c7ae87;
+  background: #fbf8f3;
+}
+
+.ecom-products-section .pagination button.active-page {
+  color: #fff;
+  border-color: #a5844d;
+  background: #a5844d;
+  box-shadow: 0 3px 9px rgba(165,132,77,.2);
+}
+
+.ecom-products-section .pagination button:disabled {
+  color: #b7bdc2;
+  border-color: #eceff1;
+  background: #f7f8f9;
+  cursor: not-allowed;
+  opacity: .8;
+}
+
+.ecom-products-section .pagination .fpc-page-arrow {
+  gap: 7px;
+  min-width: 76px;
+  padding-inline: 12px;
+}
+
+.ecom-products-section .pagination .fpc-page-arrow span[aria-hidden="true"] {
+  font-size: 19px;
+  line-height: .8;
+}
+
+.ecom-products-section .pagination .page-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 38px;
+  color: #8b9298;
+  font-size: 15px;
+}
+
+/* Responsive spacing and pagination controls. */
+@media (max-width: 991px) {
+  .ecom-products-section > .container {
+    width: calc(100% - 36px);
+  }
+
+  .ecom-products-section {
+    padding-top: 20px;
+  }
+
+  .ecom-products-section .fpc-pagination-wrap {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ecom-products-section > .container {
+    width: calc(100% - 28px);
+  }
+
+  .ecom-products-section {
+    padding-top: 16px;
+    padding-bottom: 30px;
+  }
+
+  .ecom-products-section .ecom-breadcrumb {
+    gap: 6px;
+    margin-bottom: 9px;
+    font-size: 11px;
+  }
+
+  .ecom-products-section .ecom-products-heading {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    font-size: 21px;
+  }
+
+  .ecom-products-section .ecom-filter-row {
+    margin-bottom: 17px;
+  }
+
+  .ecom-products-section .fpc-pagination-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 14px;
+  }
+
+  .ecom-products-section .fpc-pagination-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ecom-products-section .pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .ecom-products-section .pagination button {
+    min-width: 34px;
+    height: 35px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .ecom-products-section .pagination .fpc-page-arrow {
+    min-width: 66px;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .ecom-products-section .pagination .page-dots {
+    min-width: 12px;
+    height: 35px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ecom-products-section .pagination {
+    gap: 3px;
+  }
+
+  .ecom-products-section .pagination button {
+    min-width: 30px;
+    height: 33px;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+
+  .ecom-products-section .pagination .fpc-page-arrow {
+    min-width: 58px;
+    font-size: 11px;
+  }
+}
+
+
+/* Pagination after a six-row product page (24 products on 4-column desktop). */
+.ecom-products-section .ecom-products-grid {
+  align-content: start;
+}
+
+.ecom-products-section .fpc-pagination-wrap {
+  clear: both;
+  margin-top: 30px;
+}
+
+@media (max-width: 991px) {
+  .ecom-products-section .fpc-pagination-wrap {
+    margin-top: 26px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ecom-products-section .fpc-pagination-wrap {
+    margin-top: 22px;
+  }
+}
+
+
+/* Six complete rows when the desktop product grid displays five cards per row. */
+@media (min-width: 1200px) {
+  .ecom-products-section .ecom-products-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

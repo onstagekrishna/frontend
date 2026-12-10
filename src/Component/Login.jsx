@@ -1,8 +1,9 @@
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaEye, FaEyeSlash, FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { setUser } from "../Redux/Slices/AuthSlice";
+import "./Login.css";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -13,58 +14,43 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const notify = (message, type = "error") => {
+    window.showNotification
+      ? window.showNotification(message, type)
+      : alert(message);
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!email.trim() || !password.trim()) {
-      window.showNotification
-        ? window.showNotification("Please fill all fields", "error")
-        : alert("Please fill all fields");
+      notify("Please fill all fields", "error");
       return;
     }
 
     try {
       setLoading(true);
-
-      const response = await fetch(
-        "https://api.onstage.co.in/api/v1/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
-            email: email.trim(),
-            password,
-          }),
-        }
-      );
+      const response = await fetch("https://api.onstage.co.in/api/v1/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
 
       const data = await response.json();
-
       console.log("FULL LOGIN RESPONSE:", data);
 
       if (!response.ok || !(data.success || data.sucess)) {
-        window.showNotification
-          ? window.showNotification(
-              data.message || "Email or password is wrong",
-              "error"
-            )
-          : alert(data.message || "Email or password is wrong");
+        notify(data.message || "Email or password is wrong", "error");
         return;
       }
 
       const loggedInUser = data.user || data.checkUserPresent;
-
       if (!loggedInUser) {
-        window.showNotification
-          ? window.showNotification("User data missing", "error")
-          : alert("User data missing");
+        notify("User data missing", "error");
         return;
       }
 
-      // Token find from all possible keys
       const token =
         data.token ||
         data.accessToken ||
@@ -73,123 +59,120 @@ export default function Login() {
         loggedInUser.token ||
         null;
 
-      console.log("TOKEN FOUND:", token);
-
-      dispatch(
-        setUser({
-          user: loggedInUser,
-          token,
-        })
-      );
-
-      if (token) {
-        localStorage.setItem("token", token);
-      }
-
+      dispatch(setUser({ user: loggedInUser, token }));
+      if (token) localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(loggedInUser));
 
-      console.log(
-        "TOKEN SAVED IN LOCALSTORAGE:",
-        localStorage.getItem("token")
-      );
-
-      window.showNotification
-        ? window.showNotification("Login successful", "success")
-        : alert("Login successful");
-
+      notify("Login successful", "success");
       const role = loggedInUser?.role?.toLowerCase();
-
-      if (role === "admin") {
-        navigate("/admin/dashboard", { replace: true });
-      } else {
-        navigate("/", { replace: true });
-      }
+      navigate(role === "admin" ? "/admin/dashboard" : "/", { replace: true });
     } catch (error) {
       console.error("LOGIN ERROR:", error);
-
-      window.showNotification
-        ? window.showNotification("Network error", "error")
-        : alert("Network error");
+      notify("Network error", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="custom-login-container">
-      <video autoPlay muted loop playsInline className="background-video">
-        <source
-          src="https://pub-7a873ed9b69643f2a2859ab739e09ae3.r2.dev/45450-443133809_medium.mp4"
-          type="video/mp4"
-        />
-      </video>
+    <main className="onstage-auth-page">
+      {/* Left side intentionally kept empty so the background image remains visible */}
+      <div className="onstage-auth-empty" aria-hidden="true" />
 
-      <div className="custom-login-form">
-        <img
-          src="https://res.cloudinary.com/dfilhi9ku/image/upload/v1758112097/Onstage-Logo-2019-2_2_pvggfn.png"
-          alt="Logo"
-          className="custom-login-logo"
-        />
+      <section className="onstage-auth-panel">
+        <div className="onstage-auth-card">
+          <Link to="/" className="onstage-logo-link" aria-label="Go to OnStage home">
+            <img
+              src="https://res.cloudinary.com/dfilhi9ku/image/upload/v1758112097/Onstage-Logo-2019-2_2_pvggfn.png"
+              alt="OnStage"
+              className="onstage-form-logo"
+            />
+          </Link>
 
-        <form onSubmit={handleLogin}>
-          <div className="custom-login-field">
-            <label>Email</label>
+          <h2 className="onstage-form-intro">
+            Sign into your account to continue.
+          </h2>
+
+          <div className="onstage-auth-tabs">
+            <button type="button" className="active" aria-current="page">
+              LOGIN
+            </button>
+            <button type="button" onClick={() => navigate("/signup")}>
+              REGISTER
+            </button>
+          </div>
+
+          <form className="onstage-login-form" onSubmit={handleLogin}>
             <input
+              className="onstage-auth-input"
               type="email"
-              placeholder="Enter Email"
+              placeholder="Enter Your email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
             />
-          </div>
 
-          <div className="custom-login-field password-field">
-            <label>Password</label>
-
-            <div className="password-input-wrapper">
+            <div className="onstage-password-wrap">
               <input
+                className="onstage-auth-input"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter Password"
+                placeholder="Enter Your password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
               />
-
-              <span
-                className="eye-icon"
-                onClick={() => setShowPassword(!showPassword)}
+              <button
+                type="button"
+                className="onstage-eye-button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <FaEye /> : <FaEyeSlash />}
-              </span>
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
             </div>
-          </div>
 
-          <div className="forgot-password-wrapper">
-            <span
-              className="forgot-password-text"
-              onClick={() => navigate("/forgot-password")}
+            <button
+              type="submit"
+              className="onstage-signin-button"
+              disabled={loading}
             >
-              Reset Password?
-            </span>
-          </div>
+              {loading ? "Logging in..." : "Sign In"}
+            </button>
+          </form>
 
           <button
-            type="submit"
-            className="custom-login-btn"
-            disabled={loading}
+            type="button"
+            className="onstage-help-link"
+            onClick={() => navigate("/forgot-password")}
           >
-            {loading ? "Logging in..." : "Login"}
+            Need help signing in?
           </button>
-        </form>
 
-        <p className="login-footer">
-          Don’t have an account?{" "}
-          <span
-            onClick={() => navigate("/signup")}
-            className="signup-link"
-          >
-            Sign Up
-          </span>
-        </p>
-      </div>
-    </div>
+          <div className="onstage-country-flag" aria-label="India">
+            🇮🇳
+          </div>
+
+          <p className="onstage-terms-copy">
+            By continuing, you agree to the{" "}
+            <a href="/terms-and-conditions">OnStage Terms of Use</a>.
+          </p>
+
+          <div className="onstage-social-links" aria-label="Social media">
+            <a href="https://www.facebook.com/onstagenoida/" target="_blank" rel="noreferrer" aria-label="Facebook">
+              <FaFacebookF />
+            </a>
+            <a href="https://www.instagram.com/onstageindiaofficial/" target="_blank" rel="noreferrer" aria-label="Instagram">
+              <FaInstagram />
+            </a>
+            <a href="https://x.com/" target="_blank" rel="noreferrer" aria-label="X">
+              <FaXTwitter />
+            </a>
+            <span aria-label="OnStage">M</span>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

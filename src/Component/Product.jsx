@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { slugify } from "../utils/slugify";
 import { FaStar } from "react-icons/fa";
 import { MdExpandMore } from "react-icons/md";
+import { FiMessageCircle } from "react-icons/fi";
+import "./AllProducts.enquiry.css";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -47,6 +49,19 @@ const AllProducts = () => {
   const [visibleCount, setVisibleCount] = useState(
     INITIAL_VISIBLE_COUNT
   );
+
+  // Product enquiry popup state (same flow as Category/Search pages)
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [enquiryProduct, setEnquiryProduct] = useState(null);
+  const [priceForm, setPriceForm] = useState({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+  const [priceSubmitting, setPriceSubmitting] = useState(false);
+  const [enquiryToast, setEnquiryToast] = useState("");
 
   // --------------------------------------------------
   // FORMAT PRICE
@@ -360,6 +375,115 @@ const AllProducts = () => {
   };
 
   // --------------------------------------------------
+  // PRODUCT PRICE ENQUIRY
+  // --------------------------------------------------
+  const openPriceRequest = (event, item) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const productName = item?.Product_Name || item?.product_name || item?.name || "this product";
+    const model = item?.Model_number || item?.Model_Number || item?.model_number || item?.model || "";
+
+    setEnquiryProduct(item);
+    setPriceForm({
+      firstName: "",
+      lastName: "",
+      phone: "",
+      email: "",
+      message: `Please share the latest price and availability for ${productName}${model ? ` (Model: ${model})` : ""}.`,
+    });
+    setEnquiryToast("");
+    setShowPriceModal(true);
+  };
+
+  const handlePriceFormChange = (event) => {
+    const { name, value } = event.target;
+    setPriceForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const submitPriceRequest = async (event) => {
+    event.preventDefault();
+    if (priceSubmitting) return;
+
+    if (!priceForm.firstName.trim() || !priceForm.lastName.trim()) {
+      setEnquiryToast("Please enter your first and last name.");
+      return;
+    }
+
+    if (!priceForm.phone.trim() && !priceForm.email.trim()) {
+      setEnquiryToast("Please provide either your mobile number or email address.");
+      return;
+    }
+
+    if (priceForm.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(priceForm.email.trim())) {
+      setEnquiryToast("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      setPriceSubmitting(true);
+      const token = localStorage.getItem("token");
+      const productName = enquiryProduct?.Product_Name || enquiryProduct?.product_name || enquiryProduct?.name || "Product";
+      const modelNumber = enquiryProduct?.Model_number || enquiryProduct?.Model_Number || enquiryProduct?.model_number || enquiryProduct?.model || "Not provided";
+      const productIdentifier = slugify(productName) || getProductId(enquiryProduct) || "";
+
+      const response = await fetch("https://api.onstage.co.in/api/v1/contactus", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          firstName: priceForm.firstName.trim(),
+          lastName: priceForm.lastName.trim(),
+          email: priceForm.email.trim(),
+          subject: `Latest Price Enquiry - ${productName}`,
+          message: [
+            "PRODUCT ENQUIRY",
+            `Product Name: ${productName}`,
+            `Model Number: ${modelNumber}`,
+            `Product URL: ${window.location.origin}/productDetails/${productIdentifier}`,
+            "",
+            "CUSTOMER DETAILS",
+            `Name: ${priceForm.firstName.trim()} ${priceForm.lastName.trim()}`,
+            `Mobile: ${priceForm.phone.trim() || "Not provided"}`,
+            `Email: ${priceForm.email.trim() || "Not provided"}`,
+            "",
+            "CUSTOMER MESSAGE",
+            priceForm.message.trim() || "Please share the latest price and availability.",
+          ].join("\n"),
+        }),
+      });
+
+      const responseText = await response.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = { message: responseText };
+      }
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || data.error || "Enquiry submission failed.");
+      }
+
+      setShowPriceModal(false);
+      setEnquiryProduct(null);
+      setPriceForm({ firstName: "", lastName: "", phone: "", email: "", message: "" });
+      setEnquiryToast("Your enquiry has been submitted successfully!");
+      if (typeof window.showNotification === "function") {
+        window.showNotification("Your enquiry has been submitted successfully!", "success");
+      }
+    } catch (error) {
+      console.error("All products enquiry error:", error);
+      setEnquiryToast(error.message || "Unable to submit enquiry. Please try again.");
+    } finally {
+      setPriceSubmitting(false);
+    }
+  };
+
+  // --------------------------------------------------
   // RETURN
   // --------------------------------------------------
   return (
@@ -566,10 +690,20 @@ const AllProducts = () => {
 
                       <div className="ecom-price-box">
 
-                        <span className="ecom-price">
-                          MRP ₹
-                          {formatPrice(mrp)}
-                        </span>
+                        {mrp > 0 ? (
+                          <span className="ecom-price">
+                            MRP ₹{formatPrice(mrp)}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="all-products-enquire-link"
+                            onClick={(event) => openPriceRequest(event, item)}
+                          >
+                            <FiMessageCircle aria-hidden="true" />
+                            <span>Enquire Now</span>
+                          </button>
+                        )}
 
                         {/* RATING */}
                         {Number(
@@ -636,6 +770,68 @@ const AllProducts = () => {
           )}
 
       </div>
+
+      {showPriceModal && (
+        <div
+          className="all-products-enquiry-overlay"
+          onClick={() => !priceSubmitting && setShowPriceModal(false)}
+        >
+          <div
+            className="all-products-enquiry-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="all-products-enquiry-title"
+          >
+            <button
+              type="button"
+              className="all-products-enquiry-close"
+              onClick={() => !priceSubmitting && setShowPriceModal(false)}
+              disabled={priceSubmitting}
+              aria-label="Close enquiry"
+            >
+              ×
+            </button>
+
+            <div className="all-products-enquiry-heading">
+              <span className="all-products-enquiry-kicker">PRODUCT ENQUIRY</span>
+              <h2 id="all-products-enquiry-title">Get Latest Price</h2>
+              <p>Share your details and our team will get back to you.</p>
+            </div>
+
+            <div className="all-products-enquiry-product">
+              <span className="all-products-enquiry-product-icon">↗</span>
+              <div>
+                <strong>{enquiryProduct?.Product_Name || enquiryProduct?.product_name || enquiryProduct?.name || "Product"}</strong>
+                {(enquiryProduct?.Model_number || enquiryProduct?.Model_Number || enquiryProduct?.model_number || enquiryProduct?.model) && (
+                  <small>Model: {enquiryProduct?.Model_number || enquiryProduct?.Model_Number || enquiryProduct?.model_number || enquiryProduct?.model}</small>
+                )}
+              </div>
+            </div>
+
+            <form onSubmit={submitPriceRequest} className="all-products-enquiry-form">
+              <div className="all-products-enquiry-row">
+                <input type="text" name="firstName" placeholder="First Name *" value={priceForm.firstName} onChange={handlePriceFormChange} required />
+                <input type="text" name="lastName" placeholder="Last Name *" value={priceForm.lastName} onChange={handlePriceFormChange} required />
+              </div>
+              <input type="tel" name="phone" placeholder="Mobile Number" value={priceForm.phone} onChange={handlePriceFormChange} />
+              <input type="email" name="email" placeholder="Email Address" value={priceForm.email} onChange={handlePriceFormChange} />
+              <p className="all-products-enquiry-note">Please provide either your mobile number or email address.</p>
+              <textarea name="message" rows="3" placeholder="Your message (optional)" value={priceForm.message} onChange={handlePriceFormChange} />
+              <button type="submit" disabled={priceSubmitting}>
+                {priceSubmitting ? "Submitting..." : "Submit Enquiry"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {enquiryToast && (
+        <div className="all-products-enquiry-toast" role="status">
+          <span>{enquiryToast}</span>
+          <button type="button" onClick={() => setEnquiryToast("")} aria-label="Close notification">×</button>
+        </div>
+      )}
     </section>
   );
 };

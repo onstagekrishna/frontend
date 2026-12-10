@@ -1,3 +1,4 @@
+
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
@@ -15,7 +16,7 @@ const categories = [
   },
   {
     id: "02",
-    name: "Drums and Drum Accessories",
+    name: "Drums & Drum Accessories",
     subtitle: "Feel The Rhythm",
     image:
       "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Cinematic%20Drum%20Studio%20Rehearsal%20Room.png",
@@ -23,14 +24,14 @@ const categories = [
   },
   {
     id: "03",
-    name: "Studio & Pro Audio",
+    name: "Pro Audio & Studio",
     subtitle: "Create Without Limits",
     image:
       "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Cinematic%20Music%20Production%20Studio%20Setup.png",
   },
   {
     id: "04",
-    name: "Keyboards",
+    name: "Piano & Keyboards",
     subtitle: "Every Note Matters",
     image:
       "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/brand%20logo/Tiered%20Keyboards%20in%20a%20Cozy%20Studio.png",
@@ -77,9 +78,9 @@ const ProductCatogeries = () => {
 
   const handleCategoryClick = (name) => {
     const categoryMap = {
-      "Drums and Drum Accessories": "Drums & Drum Accessories",
-      "Studio & Pro Audio": "Pro Audio & Studio",
-      Keyboards: "Piano & Keyboards",
+      "Drums & Drum Accessories": "Drums & Drum Accessories",
+      "Pro Audio & Studio": "Pro Audio & Studio",
+      "Piano & Keyboards": "Piano & Keyboards",
     };
 
     const categoryType = categoryMap[name] || name;

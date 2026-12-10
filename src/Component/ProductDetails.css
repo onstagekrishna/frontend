@@ -1789,3 +1789,749 @@
     gap: 10px;
   }
 }
+
+
+/* ------------------------------------- */
+
+
+
+/* ===== Latest Price Popup Overlay ===== */
+.price-enquiry-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  box-sizing: border-box;
+  z-index: 999999 !important;
+  overflow-y: auto;
+}
+
+/* ===== Compact Popup ===== */
+.price-enquiry-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #fff;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  animation: pricePopupShow 0.25s ease-out;
+}
+
+@keyframes pricePopupShow {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Heading */
+.price-enquiry-modal h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+  margin: 4px 0 6px;
+}
+
+.price-enquiry-product {
+  font-size: 12px;
+  color: #777;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* Close Button */
+.price-enquiry-close {
+  position: absolute;
+  top: 12px;
+  right: 13px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #222;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.price-enquiry-close:hover {
+  background: #111;
+  color: #fff;
+}
+
+/* Form */
+.price-enquiry-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.price-enquiry-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.price-enquiry-modal input,
+.price-enquiry-modal textarea {
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #222;
+  background: #fff;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.price-enquiry-modal input:focus,
+.price-enquiry-modal textarea:focus {
+  border-color: #b58b45;
+  box-shadow: 0 0 0 2px rgba(181, 139, 69, 0.12);
+}
+
+.price-enquiry-modal textarea {
+  min-height: 75px;
+  resize: vertical;
+}
+
+.price-enquiry-note {
+  font-size: 11px;
+  color: #777;
+  margin: -3px 0 2px;
+}
+
+/* Submit Button */
+.price-enquiry-modal form button[type="submit"] {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 6px;
+  background: #b58b45;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.price-enquiry-modal form button[type="submit"]:hover {
+  background: #967037;
+}
+
+.price-enquiry-modal form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Get Latest Price Button */
+.get-latest-price-btn {
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+}
+
+.get-latest-price-btn:hover {
+  background: #b58b45 !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+
+.get-latest-price-btn:active {
+  transform: scale(0.96);
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .price-enquiry-modal {
+    max-width: 100%;
+    padding: 20px 16px;
+  }
+
+  .price-enquiry-row {
+    grid-template-columns: 1fr;
+  }
+
+  .price-enquiry-modal h2 {
+    font-size: 20px;
+  }
+}
+
+/* -----------------------  */
+/* Successful Enquiry Message */
+.price-enquiry-success {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.price-enquiry-success-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  background: #e5f8eb;
+  color: #16a34a;
+  font-size: 32px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.price-enquiry-success h2 {
+  color: #16a34a !important;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.price-enquiry-success p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.price-enquiry-success span {
+  display: block;
+  color: #999;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+/* =========================================================
+   FINAL MOBILE-FIRST RESPONSIVE POLISH — PRODUCT DETAILS
+   Appended intentionally to override legacy breakpoint rules.
+   ========================================================= */
+.pro-container,
+.pro-container *,
+.pro-breadcrumb,
+.related-products-section,
+.related-products-section * {
+  box-sizing: border-box;
+}
+
+.pro-container {
+  min-width: 0;
+}
+
+.pro-left,
+.pro-right,
+.pro-main-image,
+.related-products-section .related-slider,
+.related-products-section .ecom-product-card {
+  min-width: 0;
+}
+
+.pro-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.pro-breadcrumb a,
+.pro-breadcrumb .active-breadcrumb {
+  overflow-wrap: anywhere;
+}
+
+.pro-main-image img {
+  object-fit: contain;
+}
+
+.pro-thumbnails img {
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.pro-buttons {
+  align-items: stretch;
+  width: 100%;
+}
+
+.pro-buttons .btn-cart,
+.pro-buttons .btn-buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  white-space: normal;
+  line-height: 1.25;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pro-buttons button:focus-visible,
+.qty-box button:focus-visible,
+.read-more-btn:focus-visible,
+.related-add-to-cart-btn:focus-visible,
+.price-enquiry-modal button:focus-visible {
+  outline: 3px solid rgba(123, 31, 162, .28);
+  outline-offset: 2px;
+}
+
+.qty-box button {
+  min-width: 42px;
+  touch-action: manipulation;
+}
+
+.related-products-section .related-slider {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+.related-products-section .ecom-product-card img {
+  max-width: 100%;
+}
+
+/* Standard laptop */
+@media (max-width: 1200px) {
+  .pro-container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    gap: 28px !important;
+  }
+
+  .pro-left {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 12px !important;
+  }
+
+  .pro-thumbnails,
+  .pro-thumbnails img {
+    width: 60px !important;
+  }
+
+  .pro-thumbnails img {
+    height: 70px !important;
+  }
+
+  .pro-main-image {
+    height: clamp(340px, 38vw, 440px) !important;
+  }
+
+  .related-products-section .related-slider {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Tablet and compact laptop: image above product information */
+@media (max-width: 900px) {
+  .pro-container {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: min(calc(100% - 36px), 760px) !important;
+    gap: 26px !important;
+  }
+
+  .pro-left {
+    width: 100%;
+    grid-template-columns: 62px minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .pro-main-image {
+    height: clamp(320px, 54vw, 460px) !important;
+  }
+
+  .pro-right {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .pro-buttons {
+    max-width: 560px;
+  }
+
+  .related-products-section .related-slider {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .pro-breadcrumb {
+    width: calc(100% - 28px) !important;
+    padding: 13px 0 !important;
+    font-size: 12px;
+    gap: 3px 5px;
+  }
+
+  .pro-container {
+    width: calc(100% - 28px) !important;
+    padding: 10px 0 30px !important;
+    gap: 20px !important;
+  }
+
+  .pro-left {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+    gap: 11px !important;
+  }
+
+  .pro-main-image {
+    width: 100% !important;
+    max-width: none !important;
+    height: clamp(230px, 72vw, 340px) !important;
+    padding: 8px !important;
+    border-radius: 8px;
+  }
+
+  .pro-thumbnails {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 1px 7px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pro-thumbnails img {
+    width: 54px !important;
+    height: 58px !important;
+    flex: 0 0 54px;
+    padding: 4px !important;
+    border-radius: 6px;
+  }
+
+  .pro-brand {
+    font-size: 13px;
+  }
+
+  .pro-model,
+  .pro-type {
+    font-size: 12px;
+  }
+
+  .pro-title {
+    margin: 8px 0 12px;
+    font-size: clamp(20px, 5.5vw, 26px) !important;
+    line-height: 1.3;
+  }
+
+  .pro-price-box {
+    align-items: flex-start;
+    gap: 8px 12px;
+    margin-bottom: 18px;
+  }
+
+  .pro-price {
+    font-size: clamp(22px, 6vw, 27px) !important;
+  }
+
+  .price-on-request-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .pro-quantity {
+    margin-bottom: 18px;
+  }
+
+  .qty-box button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .qty-box span {
+    min-width: 48px;
+  }
+
+  .pro-buttons {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px !important;
+    width: 100%;
+    margin-bottom: 22px;
+  }
+
+  .pro-buttons .btn-cart,
+  .pro-buttons .btn-buy {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 10px 8px !important;
+    font-size: 13px !important;
+    border-radius: 6px;
+  }
+
+  .pro-buttons .btn-cart svg,
+  .pro-buttons .btn-buy svg {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+  }
+
+  .pro-description {
+    padding-top: 16px;
+  }
+
+  .pro-description h3 {
+    font-size: 17px;
+  }
+
+  .pro-description p {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .related-products-section.product-shared-container {
+    width: 100% !important;
+    padding: 18px 14px !important;
+    margin-bottom: 28px !important;
+  }
+
+  .related-products-section .related-heading {
+    gap: 8px;
+  }
+
+  .related-products-section .related-heading h2 {
+    font-size: clamp(19px, 5vw, 23px) !important;
+    line-height: 1.3;
+  }
+
+  .related-products-section .related-subtitle {
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+
+  .related-products-section .related-slider {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .related-products-section .ecom-product-info {
+    padding: 9px !important;
+  }
+
+  .related-products-section .related-add-to-cart-btn {
+    max-width: calc(100% - 12px);
+    min-height: 36px;
+    padding: 8px 7px;
+    font-size: 11px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .pro-container,
+  .pro-breadcrumb {
+    width: calc(100% - 22px) !important;
+  }
+
+  .pro-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pro-buttons .btn-cart,
+  .pro-buttons .btn-buy {
+    min-height: 44px !important;
+    font-size: 14px !important;
+  }
+
+  .pro-main-image {
+    height: 235px !important;
+  }
+
+  .pro-thumbnails img {
+    width: 49px !important;
+    height: 54px !important;
+    flex-basis: 49px;
+  }
+
+  .related-products-section.product-shared-container {
+    padding-inline: 11px !important;
+  }
+
+  .related-products-section .related-slider {
+    gap: 8px !important;
+  }
+}
+
+/* Enquiry modal: fit short screens and prevent horizontal overflow. */
+.price-enquiry-overlay {
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.price-enquiry-modal {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.price-enquiry-modal input,
+.price-enquiry-modal textarea,
+.price-enquiry-modal button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .price-enquiry-overlay {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .price-enquiry-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 22px 16px 16px;
+    border-radius: 10px;
+  }
+
+  .price-enquiry-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .price-enquiry-modal input,
+  .price-enquiry-modal textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .price-enquiry-modal textarea {
+    min-height: 96px;
+  }
+
+  .price-enquiry-modal form button[type="submit"] {
+    min-height: 46px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pro-thumbnails img,
+  .related-products-section .ecom-product-card,
+  .get-latest-price-btn {
+    transition: none !important;
+  }
+}
+
+/* FINAL FIX: keep quantity selector visible and action buttons in one row */
+.pro-right .pro-quantity {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  overflow: visible !important;
+  margin: 0 0 18px !important;
+}
+.pro-right .pro-quantity > p {
+  display: block !important;
+  margin: 0 0 8px !important;
+  line-height: 1.4;
+}
+.pro-right .pro-quantity .qty-box {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+  width: max-content !important;
+  min-width: 132px;
+  height: 42px !important;
+  overflow: visible !important;
+  border: 1px solid #d7d7d7 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+}
+.pro-right .pro-quantity .qty-box button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: #f4f4f4 !important;
+  color: #222 !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+}
+.pro-right .pro-quantity .qty-box button:disabled {
+  opacity: .45 !important;
+  cursor: not-allowed;
+}
+.pro-right .pro-quantity .qty-box span {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 48px !important;
+  height: 40px;
+  padding: 0 8px !important;
+  color: #222 !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  text-align: center;
+}
+.pro-right .pro-buttons {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.pro-right .pro-buttons .btn-cart,
+.pro-right .pro-buttons .btn-buy {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  white-space: nowrap;
+  font-size: clamp(11px, 2.8vw, 14px) !important;
+  line-height: 1.2;
+  gap: 6px;
+}
+@media (max-width: 380px) {
+  .pro-right .pro-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .pro-right .pro-buttons .btn-cart,
+  .pro-right .pro-buttons .btn-buy {
+    min-height: 44px !important;
+    padding: 8px 4px !important;
+    font-size: 11px !important;
+  }
+  .pro-right .pro-quantity .qty-box { min-width: 126px; }
+}

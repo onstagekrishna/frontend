@@ -223,3 +223,199 @@
     transition: none;
   }
 }
+/* ------------------------------- button enqury  */
+
+
+/* MRP ₹0 enquiry button + popup for SearchPage */
+.category-enquire-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: #a77b16;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color .2s ease, transform .2s ease;
+}
+.category-enquire-text:hover {
+  background: transparent;
+  color: #80600f;
+  transform: translateY(-1px);
+}
+.category-enquire-icon { font-size: 17px; color: #b18a2b; }
+
+.price-enquiry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, .58);
+}
+.price-enquiry-modal {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .22);
+}
+.price-enquiry-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #222;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.price-enquiry-heading { margin-bottom: 18px; }
+.price-enquiry-kicker {
+  color: #ff6600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.price-enquiry-heading h2 {
+  margin: 6px 0 0;
+  color: #171717;
+  font-size: 25px;
+}
+.price-enquiry-product-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 13px;
+  border: 1px solid #eee;
+  border-radius: 9px;
+  background: #fafafa;
+}
+.price-enquiry-product-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 8px;
+  background: #fff0e6;
+  color: #ff6600;
+}
+.price-enquiry-product-card strong,
+.price-enquiry-product-card small { display: block; }
+.price-enquiry-product-card strong { color: #222; font-size: 14px; }
+.price-enquiry-product-card small { margin-top: 4px; color: #777; }
+.price-enquiry-modal form { display: grid; gap: 12px; }
+.price-enquiry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.price-enquiry-modal input,
+.price-enquiry-modal textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+}
+.price-enquiry-modal input:focus,
+.price-enquiry-modal textarea:focus { border-color: #ff6600; }
+.price-enquiry-modal textarea { resize: vertical; }
+.price-enquiry-note { margin: -5px 0 0; color: #777; font-size: 12px; }
+.price-enquiry-modal form > button {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #ff6600;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.price-enquiry-modal form > button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+.category-enquiry-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: calc(100vw - 32px);
+  padding: 13px 16px;
+  border-radius: 8px;
+  background: #222;
+  color: #fff;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+.category-enquiry-toast button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .price-enquiry-modal { padding: 23px 17px; }
+  .price-enquiry-row { grid-template-columns: 1fr; }
+}
+
+/* Search results: keep Enquire Now as gold text, never an orange filled button. */
+.search-page .ecom-product-card .ecom-price-box > button.category-enquire-text,
+.search-page .ecom-product-card .ecom-price-box > .category-enquire-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #a77b16 !important;
+  font: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  text-transform: none !important;
+  cursor: pointer !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+.search-page .ecom-product-card .ecom-price-box > button.category-enquire-text:hover,
+.search-page .ecom-product-card .ecom-price-box > .category-enquire-text:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #80600f !important;
+}
+.search-page .ecom-product-card .ecom-price-box .category-enquire-icon {
+  color: #b18a2b !important;
+  font-size: 17px !important;
+}

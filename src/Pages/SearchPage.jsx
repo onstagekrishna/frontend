@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearch } from "../context/SearchContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../utils/slugify";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
+import { FiMessageCircle } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import {
   IoHomeOutline,
@@ -16,6 +17,7 @@ import {
 } from "../Redux/Slices/WishlistSlice";
 
 import "./SearchPage.css";
+
 
 export default function SearchPage() {
   const {
@@ -32,6 +34,19 @@ export default function SearchPage() {
   const dispatch = useDispatch();
 
   const lastSearchRef = useRef("");
+
+  // Enquiry popup for products with MRP ₹0
+  const [showPriceModal, setShowPriceModal] = useState(false);
+  const [enquiryProduct, setEnquiryProduct] = useState(null);
+  const [priceForm, setPriceForm] = useState({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+  const [priceSubmitting, setPriceSubmitting] = useState(false);
+  const [enquiryToast, setEnquiryToast] = useState("");
 
   const wishlistItems = useSelector(
     (state) => state.Wishlist?.items || []
@@ -196,6 +211,120 @@ export default function SearchPage() {
     setSearchQuery(query);
     handleSearch(query);
   };
+
+  // Open the same enquiry popup used on the category page
+  function openPriceRequest(item) {
+    setEnquiryProduct(item);
+    const productName = getProductName(item) || "this product";
+    const model = getProductModel(item);
+    setPriceForm({
+      firstName: "",
+      lastName: "",
+      phone: "",
+      email: "",
+      message: `Please share the latest price and availability for ${productName}${model ? ` (Model: ${model})` : ""}.`,
+    });
+    setEnquiryToast("");
+    setShowPriceModal(true);
+  }
+
+  function handlePriceFormChange(event) {
+    const { name, value } = event.target;
+    setPriceForm((current) => ({ ...current, [name]: value }));
+  }
+
+  async function submitPriceRequest(event) {
+    event.preventDefault();
+    if (priceSubmitting) return;
+
+    if (!priceForm.firstName.trim() || !priceForm.lastName.trim()) {
+      setEnquiryToast("Please enter your first and last name.");
+      return;
+    }
+
+    if (!priceForm.phone.trim() && !priceForm.email.trim()) {
+      setEnquiryToast("Please provide either your mobile number or email address.");
+      return;
+    }
+
+    if (
+      priceForm.email.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(priceForm.email.trim())
+    ) {
+      setEnquiryToast("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      setPriceSubmitting(true);
+      const token = localStorage.getItem("token");
+      const productName = getProductName(enquiryProduct) || "Product";
+      const modelNumber = getProductModel(enquiryProduct) || "Not provided";
+      const productIdentifier = slugify(productName) || getProductId(enquiryProduct);
+
+      const response = await fetch("https://api.onstage.co.in/api/v1/contactus", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          firstName: priceForm.firstName.trim(),
+          lastName: priceForm.lastName.trim(),
+          email: priceForm.email.trim(),
+          subject: `Latest Price Enquiry - ${productName}`,
+          message: [
+            "PRODUCT ENQUIRY",
+            `Product Name: ${productName}`,
+            `Model Number: ${modelNumber}`,
+            `Product URL: ${window.location.origin}/productDetails/${productIdentifier}`,
+            "",
+            "CUSTOMER DETAILS",
+            `Name: ${priceForm.firstName.trim()} ${priceForm.lastName.trim()}`,
+            `Mobile: ${priceForm.phone.trim() || "Not provided"}`,
+            `Email: ${priceForm.email.trim() || "Not provided"}`,
+            "",
+            "CUSTOMER MESSAGE",
+            priceForm.message.trim() || "Please share the latest price and availability.",
+          ].join("\n"),
+        }),
+      });
+
+      const responseText = await response.text();
+      let data = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        data = { message: responseText };
+      }
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || data.error || "Enquiry submission failed.");
+      }
+
+      setShowPriceModal(false);
+      setEnquiryProduct(null);
+      setPriceForm({
+        firstName: "",
+        lastName: "",
+        phone: "",
+        email: "",
+        message: "",
+      });
+
+      if (typeof window.showNotification === "function") {
+        window.showNotification("Your enquiry has been submitted successfully!", "success");
+      } else {
+        setEnquiryToast("Your enquiry has been submitted successfully!");
+      }
+    } catch (error) {
+      console.error("Search product enquiry error:", error);
+      setEnquiryToast(error.message || "Unable to submit enquiry. Please try again.");
+    } finally {
+      setPriceSubmitting(false);
+    }
+  }
 
   // No search query
   if (!query) {
@@ -402,14 +531,34 @@ export default function SearchPage() {
                   </p>
 
                   <div className="ecom-price-box">
-                    <span className="ecom-price">
-                      MRP ₹{mrp.toLocaleString("en-IN")}
-                    </span>
+                    {mrp > 0 ? (
+                      <>
+                        <span className="ecom-price">
+                          MRP ₹{mrp.toLocaleString("en-IN")}
+                        </span>
 
-                    {cutPrice > mrp && (
-                      <span className="ecom-old-price">
-                        ₹{cutPrice.toLocaleString("en-IN")}
-                      </span>
+                        {cutPrice > mrp && (
+                          <span className="ecom-old-price">
+                            ₹{cutPrice.toLocaleString("en-IN")}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="category-enquire-text"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          openPriceRequest(item);
+                        }}
+                      >
+                        <FiMessageCircle
+                          className="category-enquire-icon"
+                          aria-hidden="true"
+                        />
+                        <span>Enquire Now</span>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -418,6 +567,108 @@ export default function SearchPage() {
           })}
         </div>
       </div>
+
+      {showPriceModal && (
+        <div
+          className="price-enquiry-overlay"
+          onClick={() => !priceSubmitting && setShowPriceModal(false)}
+        >
+          <div
+            className="price-enquiry-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="price-enquiry-close"
+              onClick={() => !priceSubmitting && setShowPriceModal(false)}
+              disabled={priceSubmitting}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <div className="price-enquiry-heading">
+              <span className="price-enquiry-kicker">PRODUCT ENQUIRY</span>
+              <h2>Get Latest Price</h2>
+            </div>
+
+            <div className="price-enquiry-product-card">
+              <span className="price-enquiry-product-icon">↗</span>
+              <div>
+                <strong>{getProductName(enquiryProduct) || "Product"}</strong>
+                {getProductModel(enquiryProduct) && (
+                  <small>Model: {getProductModel(enquiryProduct)}</small>
+                )}
+              </div>
+            </div>
+
+            <form onSubmit={submitPriceRequest}>
+              <div className="price-enquiry-row">
+                <input
+                  type="text"
+                  name="firstName"
+                  placeholder="First Name *"
+                  value={priceForm.firstName}
+                  onChange={handlePriceFormChange}
+                  required
+                />
+                <input
+                  type="text"
+                  name="lastName"
+                  placeholder="Last Name *"
+                  value={priceForm.lastName}
+                  onChange={handlePriceFormChange}
+                  required
+                />
+              </div>
+
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Mobile Number"
+                value={priceForm.phone}
+                onChange={handlePriceFormChange}
+              />
+              <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                value={priceForm.email}
+                onChange={handlePriceFormChange}
+              />
+
+              <p className="price-enquiry-note">
+                Please provide either your mobile number or email address.
+              </p>
+
+              <textarea
+                name="message"
+                rows="2"
+                placeholder="Your message (optional)"
+                value={priceForm.message}
+                onChange={handlePriceFormChange}
+              />
+
+              <button type="submit" disabled={priceSubmitting}>
+                {priceSubmitting ? "Submitting..." : "Submit Enquiry"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {enquiryToast && (
+        <div className="category-enquiry-toast" role="status">
+          <span>{enquiryToast}</span>
+          <button
+            type="button"
+            onClick={() => setEnquiryToast("")}
+            aria-label="Close notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </section>
   );
 }

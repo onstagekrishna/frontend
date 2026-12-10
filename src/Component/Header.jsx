@@ -7,8 +7,6 @@ import {
   FaSearch,
   FaBars,
   FaTimes,
-  FaChevronDown,
-  FaHome,
   FaMapMarkerAlt,
   FaClock,
   FaEnvelope,
@@ -24,102 +22,53 @@ import "./SearchBarAdvanced.css";
 const LOGO =
   "https://res.cloudinary.com/dfilhi9ku/image/upload/v1758099093/Onstage-Logo-2019-2_2_hdpqa0.png";
 
+
 const CATEGORIES = [
   {
     name: "Guitars",
-    items: [
-      "Electric Guitars",
-      "Acoustic Guitars",
-      "Classical Guitars",
-      "Bass Guitars",
-      "Semi Acoustic Guitars",
-      "Guitar Accessories",
-    ],
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/OMJM-John-Mayer_f.webp",
   },
   {
     name: "Drums & Drum Accessories",
-    items: [
-      "Acoustic Drums",
-      "Electronic Drums",
-      "Drum Hardware",
-      "Drum Sticks",
-      "Cymbals",
-      "Drum Accessories",
-    ],
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/drum.webp",
   },
   {
-    name: "Effects & Pedals",
-    items: [
-      "Distortion & Overdrive",
-      "Delay & Reverb",
-      "Modulation",
-      "Multi Effects",
-      "Pedal Boards",
-      "Pedal Accessories",
-    ],
-  },
-  {
-    name: "Accessories",
-    items: [
-      "Guitar Accessories",
-      "Keyboard Accessories",
-      "Drum Accessories",
-      "Cables & Adapters",
-      "Stands",
-      "Strings",
-      "Cases & Bags",
-    ],
-  },
-  {
-    name: "Ukuleles",
-    items: [
-      "Soprano Ukuleles",
-      "Concert Ukuleles",
-      "Tenor Ukuleles",
-      "Baritone Ukuleles",
-      "Ukulele Accessories",
-    ],
+    name: "Pro Audio & Studio",
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/pro%20audio.jpg",
   },
   {
     name: "Piano & Keyboards",
-    items: [
-      "Digital Pianos",
-      "Keyboards",
-      "MIDI Keyboards",
-      "Synthesizers",
-      "Stage Pianos",
-      "Keyboard Accessories",
-    ],
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/keyboard.jpg",
   },
   {
-    name: "Pro Audio & Studios",
-    items: [
-      "Audio Interfaces",
-      "Studio Monitors",
-      "Microphones",
-      "Headphones",
-      "Mixers",
-      "Studio Equipment",
-      "Recording Accessories",
-    ],
+    name: "Accessories",
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/accesries.jpg",
+  },
+  {
+    name: "Effects & Pedals",
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/pedal.jpg",
+  },
+  {
+    name: "Ukuleles",
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/ukelele.jpg",
   },
   {
     name: "Amplifiers",
-    items: [
-      "Guitar Amplifiers",
-      "Bass Amplifiers",
-      "Keyboard Amplifiers",
-      "Acoustic Amplifiers",
-      "Combo Amplifiers",
-      "Amplifier Accessories",
-    ],
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/amplifier.jpg",
+  },
+  {
+    name: "Harmonica",
+    image: "https://pub-8fb728ccc32b4c72a6f05fff3cf3d811.r2.dev/store%20image/harmonica.jpg",
   },
 ];
-
 const getCategoryHref = (parentCategory, subCategory = "") => {
   const params = new URLSearchParams();
   params.set("type", parentCategory);
-  if (subCategory) params.set("subCategory", subCategory);
+
+  if (subCategory) {
+    params.set("subCategory", subCategory);
+  }
+
   params.set("page", "1");
   return `/category?${params.toString()}`;
 };
@@ -129,86 +78,168 @@ const normalize = (value = "") =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
-// Safely read a saved user from common auth/localStorage keys.
 function readSavedUser() {
   if (typeof window === "undefined") return null;
 
-  const keys = ["user", "authUser", "currentUser", "userInfo", "auth", "signupData"];
+  const keys = [
+    "user",
+    "authUser",
+    "currentUser",
+    "userInfo",
+    "auth",
+    "signupData",
+  ];
+
   for (const key of keys) {
     try {
-      const raw = window.localStorage.getItem(key) || window.sessionStorage.getItem(key);
+      const raw =
+        window.localStorage.getItem(key) ||
+        window.sessionStorage.getItem(key);
+
       if (!raw) continue;
+
       const parsed = JSON.parse(raw);
-      const candidate = parsed?.user || parsed?.data?.user || parsed?.data || parsed;
+      const candidate =
+        parsed?.user || parsed?.data?.user || parsed?.data || parsed;
+
       if (candidate && typeof candidate === "object") {
         const name =
-          candidate.fullName || candidate.full_name || candidate.name ||
-          [candidate.firstName || candidate.first_name, candidate.lastName || candidate.last_name]
-            .filter(Boolean).join(" ");
-        if (name || candidate.email) return { ...candidate, name: name || candidate.email };
+          candidate.fullName ||
+          candidate.full_name ||
+          candidate.name ||
+          [
+            candidate.firstName || candidate.first_name,
+            candidate.lastName || candidate.last_name,
+          ]
+            .filter(Boolean)
+            .join(" ");
+
+        if (name || candidate.email) {
+          return { ...candidate, name: name || candidate.email };
+        }
       }
     } catch {
-      // Ignore non-JSON storage values such as a standalone token.
+      // Ignore invalid storage values.
     }
   }
+
   return null;
 }
 
 function getDisplayName(user) {
   if (!user) return "";
+
   const rawName = String(
-    user.fullName || user.full_name || user.name ||
-    [user.firstName || user.first_name, user.lastName || user.last_name]
-      .filter(Boolean).join(" ") || user.username || ""
+    user.fullName ||
+      user.full_name ||
+      user.name ||
+      [
+        user.firstName || user.first_name,
+        user.lastName || user.last_name,
+      ]
+        .filter(Boolean)
+        .join(" ") ||
+      user.username ||
+      ""
   ).trim();
+
   if (!rawName) return "";
+
   const parts = rawName.split(/\s+/).filter(Boolean);
+
   if (parts.length <= 2) return parts.join(" ");
+
   return `${parts[0]} ${parts[parts.length - 1]}`;
 }
 
 function getInitials(user) {
   const name = getDisplayName(user);
+
   if (name) {
     const parts = name.split(/\s+/).filter(Boolean);
-    if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+
+    if (parts.length > 1) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+
     return parts[0].slice(0, 2).toUpperCase();
   }
+
   const email = String(user?.email || "").trim();
+
   return email ? email.slice(0, 2).toUpperCase() : "U";
 }
 
+/* SEARCH FORM */
 function SearchForm({ products = [] }) {
   const [search, setSearch] = useState("");
   const [focused, setFocused] = useState(false);
   const [apiProducts, setApiProducts] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+
   const searchRef = useRef(null);
   const cacheRef = useRef(new Map());
   const requestRef = useRef(null);
+
   const BASE_URL = "https://api.onstage.co.in/api/v1";
 
   const getName = (p = {}) =>
-    p.name || p.title || p.productName || p.product_name ||
-    p.Product_Name || p.product_name || p.ProductName || "";
+    p.name ||
+    p.title ||
+    p.productName ||
+    p.product_name ||
+    p.Product_Name ||
+    p.ProductName ||
+    "";
+
   const getBrand = (p = {}) =>
-    p.brand || p.brandName || p.Brand_Name || p.brand_name || p.manufacturer || "";
+    p.brand ||
+    p.brandName ||
+    p.Brand_Name ||
+    p.brand_name ||
+    p.manufacturer ||
+    "";
+
   const getId = (p = {}) =>
-    p._id || p.id || p.productId || p.product_id || p.Product_ID || p.sku || "";
+    p._id ||
+    p.id ||
+    p.productId ||
+    p.product_id ||
+    p.Product_ID ||
+    p.sku ||
+    "";
+
   const getPrice = (p = {}) =>
-    p.price ?? p.sale_price ?? p.selling_price ?? p.Product_Price ?? p.product_price;
+    p.price ??
+    p.sale_price ??
+    p.selling_price ??
+    p.Product_Price ??
+    p.product_price;
+
   const getImage = (p = {}) =>
-    p.image || p.image_url || p.product_image || p.Product_Image ||
-    p.thumbnail || p.images?.[0] || p.product_images?.[0] || "";
+    p.image ||
+    p.image_url ||
+    p.product_image ||
+    p.Product_Image ||
+    p.thumbnail ||
+    p.images?.[0] ||
+    p.product_images?.[0] ||
+    "";
 
   const editDistance = (a, b) => {
     if (a === b) return 0;
     if (!a) return b.length;
     if (!b) return a.length;
-    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+    let prev = Array.from(
+      { length: b.length + 1 },
+      (_, i) => i
+    );
+
     for (let i = 1; i <= a.length; i++) {
       const cur = [i];
+
       for (let j = 1; j <= b.length; j++) {
         cur[j] = Math.min(
           cur[j - 1] + 1,
@@ -216,20 +247,27 @@ function SearchForm({ products = [] }) {
           prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
         );
       }
+
       prev = cur;
     }
+
     return prev[b.length];
   };
 
   const rankedProducts = useMemo(() => {
     const rawQuery = search.trim();
     const q = normalize(rawQuery);
+
     if (!q) return [];
 
     const unique = new Map();
+
     [...apiProducts, ...products].forEach((p) => {
       const key = String(getId(p) || getName(p));
-      if (key && !unique.has(key)) unique.set(key, p);
+
+      if (key && !unique.has(key)) {
+        unique.set(key, p);
+      }
     });
 
     return [...unique.values()]
@@ -237,28 +275,56 @@ function SearchForm({ products = [] }) {
         const name = normalize(getName(product));
         const brand = normalize(getBrand(product));
         const id = normalize(getId(product));
+
         const category = normalize(
-          product.Product_Subcategory || product.subcategory ||
-          product.category || product.Category_Name || ""
+          product.Product_Subcategory ||
+            product.subcategory ||
+            product.category ||
+            product.Category_Name ||
+            ""
         );
+
         const haystack = `${name} ${brand} ${id} ${category}`;
+
         let score = 0;
-        if (name === q || brand === q || id === q) score = 100;
-        else if (brand.startsWith(q)) score = 90;
-        else if (name.startsWith(q)) score = 85;
-        else if (id.startsWith(q)) score = 82;
-        else if (haystack.includes(q)) score = 70;
-        else {
+
+        if (name === q || brand === q || id === q) {
+          score = 100;
+        } else if (brand.startsWith(q)) {
+          score = 90;
+        } else if (name.startsWith(q)) {
+          score = 85;
+        } else if (id.startsWith(q)) {
+          score = 82;
+        } else if (haystack.includes(q)) {
+          score = 70;
+        } else {
           const words = `${getName(product)} ${getBrand(product)} ${getId(product)}`
-            .toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-          const normalizedFields = [name, brand, id].filter(Boolean);
-          const candidates = [...words, ...normalizedFields];
-          const threshold = q.length >= 6 ? 2 : q.length >= 4 ? 1 : 0;
+            .toLowerCase()
+            .split(/[^a-z0-9]+/)
+            .filter(Boolean);
+
+          const candidates = [
+            ...words,
+            name,
+            brand,
+            id,
+          ].filter(Boolean);
+
+          const threshold =
+            q.length >= 6 ? 2 : q.length >= 4 ? 1 : 0;
+
           const distance = candidates.length
-            ? Math.min(...candidates.map((word) => editDistance(q, word)))
+            ? Math.min(
+                ...candidates.map((word) => editDistance(q, word))
+              )
             : Infinity;
-          if (threshold && distance <= threshold) score = 45 - distance;
+
+          if (threshold && distance <= threshold) {
+            score = 45 - distance;
+          }
         }
+
         return { product, score };
       })
       .filter((item) => item.score > 0)
@@ -269,67 +335,97 @@ function SearchForm({ products = [] }) {
 
   const categorySuggestions = useMemo(() => {
     const q = normalize(search.trim());
+
     if (!q) return [];
+
     return CATEGORIES.flatMap((category) => {
       const found = [];
+
       if (normalize(category.name).includes(q)) {
-        found.push({ label: category.name, parent: "Category", href: getCategoryHref(category.name) });
+        found.push({
+          label: category.name,
+          parent: "Category",
+          href: getCategoryHref(category.name),
+        });
       }
-      category.items.forEach((item) => {
+
+      (category.items || []).forEach((item) => {
         if (normalize(item).includes(q)) {
-          found.push({ label: item, parent: category.name, href: getCategoryHref(category.name, item) });
+          found.push({
+            label: item,
+            parent: category.name,
+            href: getCategoryHref(category.name, item),
+          });
         }
       });
+
       return found;
     }).slice(0, 5);
   }, [search]);
 
   useEffect(() => {
     const query = search.trim();
+
     if (!query) {
       setApiProducts([]);
       setLoadingSuggestions(false);
-      if (requestRef.current) requestRef.current.abort();
+
+      if (requestRef.current) {
+        requestRef.current.abort();
+      }
+
       return;
     }
 
     const cacheKey = normalize(query);
+
     if (cacheRef.current.has(cacheKey)) {
       setApiProducts(cacheRef.current.get(cacheKey));
       return;
     }
 
     const controller = new AbortController();
+
     requestRef.current?.abort();
     requestRef.current = controller;
+
     const timer = window.setTimeout(async () => {
       setLoadingSuggestions(true);
+
       try {
         const readProducts = async (searchTerm) => {
           const response = await fetch(
             `${BASE_URL}/search-products?q=${encodeURIComponent(searchTerm)}`,
             { signal: controller.signal }
           );
+
           if (!response.ok) return [];
+
           const json = await response.json();
-          const rows = Array.isArray(json?.data) ? json.data :
-            Array.isArray(json?.products) ? json.products :
-            Array.isArray(json?.data?.products) ? json.data.products : [];
-          return rows;
+
+          return Array.isArray(json?.data)
+            ? json.data
+            : Array.isArray(json?.products)
+              ? json.products
+              : Array.isArray(json?.data?.products)
+                ? json.data.products
+                : [];
         };
 
         let list = await readProducts(query);
 
-        // A typo such as "ymaha" may return no API results. Retry with the
-        // first character to get candidates, then rank them locally by edit distance.
-        if (!controller.signal.aborted && list.length === 0 && cacheKey.length >= 3) {
+        if (
+          !controller.signal.aborted &&
+          list.length === 0 &&
+          cacheKey.length >= 3
+        ) {
           const fallbackKey = `${cacheKey}::first-letter`;
+
           if (cacheRef.current.has(fallbackKey)) {
             list = cacheRef.current.get(fallbackKey);
           } else {
-            const fallbackList = await readProducts(query.trim()[0]);
-            list = fallbackList;
-            cacheRef.current.set(fallbackKey, fallbackList);
+            list = await readProducts(query.trim()[0]);
+            cacheRef.current.set(fallbackKey, list);
           }
         }
 
@@ -338,9 +434,13 @@ function SearchForm({ products = [] }) {
           setApiProducts(list);
         }
       } catch (error) {
-        if (error.name !== "AbortError") console.error("Live search error:", error);
+        if (error.name !== "AbortError") {
+          console.error("Live search error:", error);
+        }
       } finally {
-        if (!controller.signal.aborted) setLoadingSuggestions(false);
+        if (!controller.signal.aborted) {
+          setLoadingSuggestions(false);
+        }
       }
     }, 180);
 
@@ -352,17 +452,28 @@ function SearchForm({ products = [] }) {
 
   const submitSearch = (event) => {
     event?.preventDefault();
+
     const query = search.trim();
+
     if (!query) return;
+
     setFocused(false);
     searchRef.current?.blur();
+
     window.location.href = `/search?q=${encodeURIComponent(query)}`;
   };
 
   const allSuggestions = useMemo(() => {
     const list = [];
-    categorySuggestions.forEach((item) => list.push({ type: "category", ...item }));
-    rankedProducts.forEach((product) => list.push({ type: "product", product }));
+
+    categorySuggestions.forEach((item) =>
+      list.push({ type: "category", ...item })
+    );
+
+    rankedProducts.forEach((product) =>
+      list.push({ type: "product", product })
+    );
+
     return list;
   }, [categorySuggestions, rankedProducts]);
 
@@ -378,18 +489,26 @@ function SearchForm({ products = [] }) {
         searchRef.current?.blur();
       }
     };
+
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, []);
 
   const openProduct = (product) => {
     const id = getId(product);
     const slug = product.slug || product.Slug || product.product_slug;
     const name = getName(product);
+
     setFocused(false);
+
     window.location.href = slug
       ? `/product/${slug}`
-      : id ? `/product/${id}` : `/search?q=${encodeURIComponent(name || search)}`;
+      : id
+        ? `/product/${id}`
+        : `/search?q=${encodeURIComponent(name || search)}`;
   };
 
   return (
@@ -399,7 +518,10 @@ function SearchForm({ products = [] }) {
         onSubmit={submitSearch}
         role="search"
       >
-        <button type="submit" aria-label="Search products"><FaSearch /></button>
+        <button type="submit" aria-label="Search products">
+          <FaSearch />
+        </button>
+
         <input
           ref={searchRef}
           type="search"
@@ -415,23 +537,46 @@ function SearchForm({ products = [] }) {
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" && allSuggestions.length) {
               event.preventDefault();
-              setActiveIndex((index) => (index + 1) % allSuggestions.length);
-            } else if (event.key === "ArrowUp" && allSuggestions.length) {
+
+              setActiveIndex(
+                (index) => (index + 1) % allSuggestions.length
+              );
+            } else if (
+              event.key === "ArrowUp" &&
+              allSuggestions.length
+            ) {
               event.preventDefault();
-              setActiveIndex((index) => index <= 0 ? allSuggestions.length - 1 : index - 1);
+
+              setActiveIndex((index) =>
+                index <= 0 ? allSuggestions.length - 1 : index - 1
+              );
             } else if (event.key === "Enter" && activeIndex >= 0) {
               event.preventDefault();
+
               const item = allSuggestions[activeIndex];
-              if (item?.type === "category") window.location.href = item.href;
-              else if (item?.product) openProduct(item.product);
+
+              if (item?.type === "category") {
+                window.location.href = item.href;
+              } else if (item?.product) {
+                openProduct(item.product);
+              }
             } else if (event.key === "Escape") {
               setFocused(false);
             }
           }}
         />
+
         {search && (
-          <button type="button" className="oh-search-clear" aria-label="Clear search"
-            onClick={() => { setSearch(""); setApiProducts([]); searchRef.current?.focus(); }}>
+          <button
+            type="button"
+            className="oh-search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              setSearch("");
+              setApiProducts([]);
+              searchRef.current?.focus();
+            }}
+          >
             <FaTimes />
           </button>
         )}
@@ -439,19 +584,41 @@ function SearchForm({ products = [] }) {
 
       {focused && search.trim() && (
         <>
-          <button type="button" className="oh-search-dismiss" aria-label="Close suggestions"
-            onClick={() => setFocused(false)} />
+          <button
+            type="button"
+            className="oh-search-dismiss"
+            aria-label="Close suggestions"
+            onClick={() => setFocused(false)}
+          />
+
           <div className="oh-suggestions oh-suggestions-advanced">
-            {loadingSuggestions && <div className="oh-search-loading"><span /> Finding matching products…</div>}
+            {loadingSuggestions && (
+              <div className="oh-search-loading">
+                <span />
+                Finding matching products…
+              </div>
+            )}
 
             {categorySuggestions.length > 0 && (
               <section className="oh-suggestion-section">
                 <p className="oh-suggestion-heading">CATEGORIES</p>
+
                 {categorySuggestions.map((item) => (
-                  <a className="oh-suggestion-item" href={item.href}
-                    key={`${item.parent}-${item.label}`} onClick={() => setFocused(false)}>
-                    <span className="oh-suggestion-icon"><FaSearch /></span>
-                    <span className="oh-suggestion-copy"><strong>{item.label}</strong><small>{item.parent}</small></span>
+                  <a
+                    className="oh-suggestion-item"
+                    href={item.href}
+                    key={`${item.parent}-${item.label}`}
+                    onClick={() => setFocused(false)}
+                  >
+                    <span className="oh-suggestion-icon">
+                      <FaSearch />
+                    </span>
+
+                    <span className="oh-suggestion-copy">
+                      <strong>{item.label}</strong>
+                      <small>{item.parent}</small>
+                    </span>
+
                     <FaArrowRight className="oh-suggestion-arrow" />
                   </a>
                 ))}
@@ -460,39 +627,80 @@ function SearchForm({ products = [] }) {
 
             {rankedProducts.length > 0 && (
               <section className="oh-suggestion-section">
-                <p className="oh-suggestion-heading">PRODUCTS & BRANDS</p>
+                <p className="oh-suggestion-heading">
+                  PRODUCTS & BRANDS
+                </p>
+
                 {rankedProducts.map((product, index) => {
                   const name = getName(product) || "View product";
                   const brand = getBrand(product);
                   const price = getPrice(product);
                   const image = getImage(product);
                   const id = getId(product);
+
                   return (
-                    <button type="button"
-                      className={`oh-suggestion-item oh-product-suggestion ${allSuggestions.findIndex((x) => x.type === "product" && getId(x.product) === id) === activeIndex ? "is-active" : ""}`}
-                      key={id || `${name}-${index}`} onClick={() => openProduct(product)}>
-                      {image ? <img className="oh-suggestion-product-image" src={image} alt="" loading="lazy" /> :
-                        <span className="oh-suggestion-product-placeholder"><FaSearch /></span>}
+                    <button
+                      type="button"
+                      className={`oh-suggestion-item oh-product-suggestion ${
+                        allSuggestions.findIndex(
+                          (x) =>
+                            x.type === "product" &&
+                            getId(x.product) === id
+                        ) === activeIndex
+                          ? "is-active"
+                          : ""
+                      }`}
+                      key={id || `${name}-${index}`}
+                      onClick={() => openProduct(product)}
+                    >
+                      {image ? (
+                        <img
+                          className="oh-suggestion-product-image"
+                          src={image}
+                          alt=""
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="oh-suggestion-product-placeholder">
+                          <FaSearch />
+                        </span>
+                      )}
+
                       <span className="oh-suggestion-copy">
                         <strong>{name}</strong>
                         {brand && <small>{brand}</small>}
                       </span>
-                      {price != null && price !== "" && <span className="oh-suggestion-price">₹{Number(price).toLocaleString("en-IN")}</span>}
+
+                      {price != null && price !== "" && (
+                        <span className="oh-suggestion-price">
+                          ₹{Number(price).toLocaleString("en-IN")}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </section>
             )}
 
-            {!categorySuggestions.length && !rankedProducts.length && !loadingSuggestions && (
-              <div className="oh-no-suggestions">
-                <FaSearch /><p>No exact match found</p>
-                <small>Try a brand, model number, SKU or a shorter spelling.</small>
-              </div>
-            )}
+            {!categorySuggestions.length &&
+              !rankedProducts.length &&
+              !loadingSuggestions && (
+                <div className="oh-no-suggestions">
+                  <FaSearch />
+                  <p>No exact match found</p>
+                  <small>
+                    Try a brand, model number, SKU or a shorter spelling.
+                  </small>
+                </div>
+              )}
 
-            <button type="button" className="oh-search-all" onClick={() => submitSearch()}>
-              Search for &quot;{search.trim()}&quot; <FaArrowRight />
+            <button
+              type="button"
+              className="oh-search-all"
+              onClick={() => submitSearch()}
+            >
+              Search for &quot;{search.trim()}&quot;
+              <FaArrowRight />
             </button>
           </div>
         </>
@@ -501,6 +709,7 @@ function SearchForm({ products = [] }) {
   );
 }
 
+/* MAIN HEADER */
 export default function Header({
   wishlistCount,
   cartCount,
@@ -509,27 +718,50 @@ export default function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef(null);
+
   const [currentUser, setCurrentUser] = useState(() => readSavedUser());
   const [savedWishlistCount, setSavedWishlistCount] = useState(0);
   const [savedCartCount, setSavedCartCount] = useState(0);
-  const [activeCategory, setActiveCategory] = useState(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const closeMenu = () => {
     setMenuOpen(false);
-    setActiveCategory(null);
   };
 
   useEffect(() => {
     const syncAuthAndCounts = () => {
       setCurrentUser(readSavedUser());
+
       try {
-        const wishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
-        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-        const wishlistItems = Array.isArray(wishlist) ? wishlist : (wishlist?.items || []);
-        const cartItems = Array.isArray(cart) ? cart : (cart?.items || []);
+        const wishlist = JSON.parse(
+          localStorage.getItem("wishlist") || "[]"
+        );
+
+        const cart = JSON.parse(
+          localStorage.getItem("cart") || "[]"
+        );
+
+        const wishlistItems = Array.isArray(wishlist)
+          ? wishlist
+          : wishlist?.items || [];
+
+        const cartItems = Array.isArray(cart)
+          ? cart
+          : cart?.items || [];
+
         setSavedWishlistCount(wishlistItems.length);
-        setSavedCartCount(cartItems.reduce((total, item) => total + Math.max(1, Number(item.quantity || item.qty || 1)), 0));
+
+        setSavedCartCount(
+          cartItems.reduce(
+            (total, item) =>
+              total +
+              Math.max(
+                1,
+                Number(item.quantity || item.qty || 1)
+              ),
+            0
+          )
+        );
       } catch {
         setSavedWishlistCount(0);
         setSavedCartCount(0);
@@ -538,9 +770,6 @@ export default function Header({
 
     syncAuthAndCounts();
 
-    // The browser's "storage" event does not fire in the same tab that
-    // writes localStorage. Listen to app events and use a lightweight
-    // fallback sync so badges update without requiring a page refresh.
     window.addEventListener("storage", syncAuthAndCounts);
     window.addEventListener("auth-changed", syncAuthAndCounts);
     window.addEventListener("wishlist-updated", syncAuthAndCounts);
@@ -553,6 +782,7 @@ export default function Header({
 
     return () => {
       window.clearInterval(syncInterval);
+
       window.removeEventListener("storage", syncAuthAndCounts);
       window.removeEventListener("auth-changed", syncAuthAndCounts);
       window.removeEventListener("wishlist-updated", syncAuthAndCounts);
@@ -564,26 +794,49 @@ export default function Header({
   }, []);
 
   const displayName = getDisplayName(currentUser);
-  const userRole = String(currentUser?.role || currentUser?.userRole || currentUser?.accountType || "").toLowerCase();
+
+  const userRole = String(
+    currentUser?.role ||
+      currentUser?.userRole ||
+      currentUser?.accountType ||
+      ""
+  ).toLowerCase();
+
   const isAdmin = userRole === "admin";
-  const isLoggedIn = Boolean(currentUser && (displayName || currentUser.token || currentUser.email)) ||
-    (typeof window !== "undefined" && Boolean(localStorage.getItem("token") || localStorage.getItem("accessToken")));
-  // The header reads the latest saved values directly, including when a
-  // count drops back to zero; this avoids stale parent props overriding it.
+
+  const isLoggedIn =
+    Boolean(
+      currentUser &&
+        (displayName || currentUser.token || currentUser.email)
+    ) ||
+    (typeof window !== "undefined" &&
+      Boolean(
+        localStorage.getItem("token") ||
+          localStorage.getItem("accessToken")
+      ));
+
   const shownWishlistCount = savedWishlistCount;
   const shownCartCount = savedCartCount;
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
         setAccountMenuOpen(false);
       }
     };
+
     const handleEscape = (event) => {
-      if (event.key === "Escape") setAccountMenuOpen(false);
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+      }
     };
+
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleEscape);
+
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleEscape);
@@ -597,6 +850,7 @@ export default function Header({
 
   const handleLogout = async () => {
     setAccountMenuOpen(false);
+
     try {
       await fetch("https://api.onstage.co.in/api/v1/logout", {
         method: "POST",
@@ -607,12 +861,19 @@ export default function Header({
     }
 
     [
-      "token", "accessToken", "user", "authUser", "currentUser",
-      "userInfo", "auth", "signupData"
+      "token",
+      "accessToken",
+      "user",
+      "authUser",
+      "currentUser",
+      "userInfo",
+      "auth",
+      "signupData",
     ].forEach((key) => {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     });
+
     window.dispatchEvent(new Event("auth-changed"));
     window.location.href = "/login";
   };
@@ -625,8 +886,13 @@ export default function Header({
     };
 
     document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [menuOpen]);
+
+
 
   return (
     <header className="onstage-header">
@@ -638,6 +904,7 @@ export default function Header({
               <FaMapMarkerAlt />
               Noida, Uttar Pradesh - 201301
             </span>
+
             <span>
               <FaClock />
               Mon-Sat: 10AM - 8PM
@@ -649,9 +916,10 @@ export default function Header({
               <FaEnvelope />
               info.onstageindia@gmail.com
             </a>
+
             <a href="tel:+918447752663">
               <FaPhoneAlt />
-              +91 9311759303 
+              +91 9311759303
             </a>
           </div>
         </div>
@@ -718,8 +986,14 @@ export default function Header({
             <div className="oh-account-wrap" ref={accountMenuRef}>
               <button
                 type="button"
-                className={`oh-action oh-account-action ${isLoggedIn ? "oh-account-logged-in" : ""}`}
-                aria-label={isLoggedIn ? `Account menu for ${displayName || "user"}` : "Login"}
+                className={`oh-action oh-account-action ${
+                  isLoggedIn ? "oh-account-logged-in" : ""
+                }`}
+                aria-label={
+                  isLoggedIn
+                    ? `Account menu for ${displayName || "user"}`
+                    : "Login"
+                }
                 aria-haspopup={isLoggedIn ? "menu" : undefined}
                 aria-expanded={isLoggedIn ? accountMenuOpen : undefined}
                 title={isLoggedIn ? "My account" : "Login"}
@@ -728,11 +1002,14 @@ export default function Header({
                     window.location.href = "/login";
                     return;
                   }
+
                   setAccountMenuOpen((open) => !open);
                 }}
               >
                 {isLoggedIn ? (
-                  <span className="oh-avatar-initials">{getInitials(currentUser)}</span>
+                  <span className="oh-avatar-initials">
+                    {getInitials(currentUser)}
+                  </span>
                 ) : (
                   <FaRegUser />
                 )}
@@ -741,21 +1018,46 @@ export default function Header({
               {isLoggedIn && accountMenuOpen && (
                 <div className="oh-account-dropdown" role="menu">
                   {isAdmin ? (
-                    <button type="button" role="menuitem" onClick={() => goToAccountPage("/admin/dashboard")}>
-                      <FaTachometerAlt /> <span>Dashboard</span>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() =>
+                        goToAccountPage("/admin/dashboard")
+                      }
+                    >
+                      <FaTachometerAlt />
+                      <span>Dashboard</span>
                     </button>
                   ) : (
                     <>
-                      <button type="button" role="menuitem" onClick={() => goToAccountPage("/profile")}>
-                        <FaRegUser /> <span>My Profile</span>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => goToAccountPage("/profile")}
+                      >
+                        <FaRegUser />
+                        <span>My Profile</span>
                       </button>
-                      <button type="button" role="menuitem" onClick={() => goToAccountPage("/orders")}>
-                        <FaClipboardList /> <span>My Orders</span>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => goToAccountPage("/orders")}
+                      >
+                        <FaClipboardList />
+                        <span>My Orders</span>
                       </button>
                     </>
                   )}
-                  <button type="button" role="menuitem" className="oh-account-logout" onClick={handleLogout}>
-                    <FaSignOutAlt /> <span>Logout</span>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="oh-account-logout"
+                    onClick={handleLogout}
+                  >
+                    <FaSignOutAlt />
+                    <span>Logout</span>
                   </button>
                 </div>
               )}
@@ -770,12 +1072,12 @@ export default function Header({
         )}
       </div>
 
-
-      {/* CATEGORY NAVIGATION */}
-      <nav className={`oh-navigation ${menuOpen ? "oh-open" : ""}`}>
+      {/* CATEGORY NAVIGATION - NO DROPDOWNS */}
+      <nav
+        className={`oh-navigation ${menuOpen ? "oh-open" : ""}`}
+        aria-label="Main navigation"
+      >
         <div className="oh-container oh-nav-inner">
-
-          {/* Mobile Heading */}
           <div className="oh-mobile-heading">
             <span>Shop Categories</span>
 
@@ -788,91 +1090,30 @@ export default function Header({
             </button>
           </div>
 
-          {/* Home link + All Categories */}
           <div className="oh-categories">
-            <a
-              href="/"
-              className="oh-home-link"
-              aria-label="Go to Home"
-              onClick={closeMenu}
-            >
-              <FaHome aria-hidden="true" />
-              <span>Home</span>
-            </a>
-
+            {/* ALL CATEGORIES */}
             {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category.name;
-
+              const categoryValue =
+                category.value || category.name;
               return (
-                <div
-                  className={`oh-category ${isActive ? "oh-active" : ""}`}
+                <a
+                  className="oh-category-button oh-category-link"
+                  href={getCategoryHref(categoryValue)}
                   key={category.name}
-                  onMouseEnter={() => setActiveCategory(category.name)}
-                  onMouseLeave={() => setActiveCategory(null)}
+                  onClick={closeMenu}
+                  aria-label={category.name}
                 >
-                  {/* Category Button */}
-                  <button
-                    type="button"
-                    className="oh-category-button"
-                    aria-expanded={isActive}
-                    onClick={() => {
-                      setActiveCategory((current) =>
-                        current === category.name ? null : category.name
-                      );
-                    }}
-                  >
-                    <span>{category.name}</span>
-                    <FaChevronDown className="oh-category-chevron" />
-                  </button>
-
-                  {/* Dropdown */}
-                  <div
-                    className={`oh-dropdown ${isActive ? "oh-dropdown-open" : ""
-                      }`}
-                  >
-                    <div className="oh-dropdown-list">
-                      {category.items.map((item) => (
-                        <a
-                          href={getCategoryHref(category.name, item)}
-                          key={item}
-                          onClick={closeMenu}
-                        >
-                          {item}
-                          <FaArrowRight className="oh-dropdown-arrow" />
-                        </a>
-                      ))}
-                    </div>
-
-                    {/* View All */}
-                    <a
-                      className="oh-view-all"
-                      href={getCategoryHref(category.name)}
-                      onClick={closeMenu}
-                    >
-                      View All {category.name}
-                      <FaArrowRight />
-                    </a>
-                  </div>
-                </div>
+                  <img
+                    className="oh-category-image"
+                    src={category.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>{category.name}</span>
+                </a>
               );
             })}
-          </div>
-
-          {/* About Us & Contact Us */}
-          <div className="oh-extra-links">
-            <a
-              href="/aboutus"
-              onClick={closeMenu}
-            >
-              About Us
-            </a>
-
-            <a
-              href="/Contactus"
-              onClick={closeMenu}
-            >
-              Contact Us
-            </a>
           </div>
 
         </div>

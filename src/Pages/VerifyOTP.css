@@ -1,0 +1,135 @@
+
+.onstage-verify-page .onstage-verify-card {
+  width: min(100%, 450px);
+  padding: 27px 26px;
+}
+
+.onstage-verify-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(241, 90, 36, 0.13);
+  border: 1px solid rgba(241, 90, 36, 0.35);
+  color: #ff702b;
+  font-size: 23px;
+}
+
+.onstage-verify-card .onstage-form-intro {
+  margin-bottom: 9px;
+  font-size: 19px;
+}
+
+.onstage-verify-description {
+  margin: 0 auto 10px;
+  max-width: 340px;
+  text-align: center;
+  color: #b8b8bc;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.onstage-verify-email {
+  margin: 0 0 19px;
+  text-align: center;
+  color: #ff7840;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.onstage-verify-form {
+  gap: 13px;
+}
+
+.onstage-otp-input {
+  height: 55px;
+  text-align: center;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 12px;
+  padding-left: 22px;
+}
+
+.onstage-otp-input::placeholder {
+  font-size: 13px;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+.onstage-verify-form .onstage-signin-button {
+  height: 49px;
+  margin-top: 2px;
+}
+
+.onstage-verify-form .onstage-signin-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.onstage-verify-card .onstage-help-link {
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .onstage-verify-page .onstage-verify-card {
+    max-width: 390px;
+    padding: 24px 21px;
+  }
+}
+
+@media (max-width: 420px) {
+  .onstage-verify-page .onstage-verify-card {
+    padding: 21px 17px;
+  }
+
+  .onstage-verify-card .onstage-form-intro {
+    font-size: 17px;
+  }
+
+  .onstage-otp-input {
+    height: 50px;
+    font-size: 21px;
+  }
+}
+
+@media (max-height: 650px) and (min-width: 701px) {
+  .onstage-verify-page .onstage-verify-card {
+    max-height: calc(100svh - 20px);
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .onstage-verify-icon {
+    width: 43px;
+    height: 43px;
+    margin-bottom: 8px;
+  }
+
+  .onstage-verify-card .onstage-logo-link {
+    margin-bottom: 8px;
+  }
+
+  .onstage-verify-description {
+    margin-bottom: 7px;
+  }
+
+  .onstage-verify-email {
+    margin-bottom: 10px;
+  }
+
+  .onstage-verify-form {
+    gap: 8px;
+  }
+
+  .onstage-otp-input {
+    height: 43px;
+  }
+
+  .onstage-verify-card .onstage-help-link {
+    margin-top: 8px;
+  }
+}

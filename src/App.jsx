@@ -58,6 +58,7 @@ import ChangePasswordFromEmail from "./Pages/ChangePasswordFromEmail";
 import LoadingIcon from "./Component/LoadingIcon";
 import Contact from "./Pages/Contact";
 import Faq from "./Pages/Faq";
+import CursorMusic from "./Component/CursorMusic";
 
 function AppContent() {
   const productsRef = useRef(null);
@@ -70,6 +71,11 @@ function AppContent() {
 
   const [showPopup, setShowPopup] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
+
+  // Neon guitar intro: sirf pehli baar (jab tak tab khula hai)
+  const [showIntro, setShowIntro] = useState(
+    () => sessionStorage.getItem("introShown") !== "true"
+  );
 
   const isAdminRoute = location.pathname
     .toLowerCase()
@@ -220,6 +226,21 @@ function AppContent() {
   }, [location.pathname, user]);
 
   /* =========================
+     INTRO PRELOADER (sirf pehli baar)
+  ========================= */
+
+  useEffect(() => {
+    if (!showIntro) return;
+
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("introShown", "true");
+      setShowIntro(false);
+    }, 3200);
+
+    return () => clearTimeout(timer);
+  }, [showIntro]);
+
+  /* =========================
      PAGE LOADING
   ========================= */
 
@@ -319,7 +340,12 @@ function AppContent() {
     <>
       <pop-notify></pop-notify>
 
-      {pageLoading && <LoadingIcon />}
+      {/* Music notes cursor (admin pages par nahi) */}
+      {!isAdminRoute && <CursorMusic />}
+
+    
+      {/* Normal page change loader */}
+      {pageLoading && !showIntro && <LoadingIcon />}
 
       <ScrollToTop />
 
