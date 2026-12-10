@@ -919,7 +919,7 @@ export default function Header({
 
             <a href="tel:+918447752663">
               <FaPhoneAlt />
-              +91 9311759303
+              +91 9045452420
             </a>
           </div>
         </div>
