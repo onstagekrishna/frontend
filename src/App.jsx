@@ -349,7 +349,7 @@ function AppContent() {
 
       <ScrollToTop />
 
-      <Header onProductsClick={handleProductsClick} />
+      {!isAdminRoute && <Header onProductsClick={handleProductsClick} />}
 
       {showPopup && !isAdminRoute && (
         <LoginPopup onClose={handlePopupClose} />
@@ -535,7 +535,7 @@ function AppContent() {
         </Route>
       </Routes>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
 
       <WhatsappChat />
     </>

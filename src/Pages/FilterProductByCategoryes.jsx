@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../utils/slugify";
 
@@ -24,6 +24,17 @@ export default function FilterProductByCategoryes() {
 
   const wishlistItems = useSelector(
     (state) => state.Wishlist?.items || []
+  );
+
+  // Set lookup is faster than scanning the wishlist for every product card.
+  const wishlistProductIds = useMemo(
+    () =>
+      new Set(
+        wishlistItems.map((item) =>
+          String(item?.product_id || item?._id || item?.id || "")
+        )
+      ),
+    [wishlistItems]
   );
 
   const [products, setProducts] = useState([]);
@@ -116,6 +127,7 @@ export default function FilterProductByCategoryes() {
   // Fetch product data and combine results from multiple selections
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
 
     const fetchProducts = async () => {
       setLoading(true);
@@ -147,7 +159,9 @@ export default function FilterProductByCategoryes() {
           "https://api.onstage.co.in/api/v1/categoryProduct?" +
           metadataParams.toString();
 
-        const metadataResponse = await fetch(metadataUrl);
+        const metadataResponse = await fetch(metadataUrl, {
+          signal: controller.signal,
+        });
 
         if (!metadataResponse.ok) {
           throw new Error(`API Error: ${metadataResponse.status}`);
@@ -171,22 +185,28 @@ export default function FilterProductByCategoryes() {
           setAllCategories(metadata.categoryWithSubCategories);
         }
 
-        // No multi-filter selected: preserve the original API behavior.
+        // No multi-filter selected: reuse the metadata response on page 1.
+        // This avoids making the same API request twice.
         if (subCategories.length === 0 && brands.length === 0) {
-          const normalParams = new URLSearchParams(location.search);
-          normalParams.set("page", String(page));
-          normalParams.set("limit", "30");
+          let data = metadata;
 
-          const response = await fetch(
-            "https://api.onstage.co.in/api/v1/categoryProduct?" +
-              normalParams.toString()
-          );
+          if (page !== 1) {
+            const normalParams = new URLSearchParams(location.search);
+            normalParams.set("page", String(page));
+            normalParams.set("limit", "30");
 
-          if (!response.ok) {
-            throw new Error(`API Error: ${response.status}`);
+            const response = await fetch(
+              "https://api.onstage.co.in/api/v1/categoryProduct?" +
+                normalParams.toString(),
+              { signal: controller.signal }
+            );
+
+            if (!response.ok) {
+              throw new Error(`API Error: ${response.status}`);
+            }
+
+            data = await response.json();
           }
-
-          const data = await response.json();
 
           if (cancelled) return;
 
@@ -226,7 +246,9 @@ export default function FilterProductByCategoryes() {
               page
             );
 
-            const response = await fetch(url);
+            const response = await fetch(url, {
+              signal: controller.signal,
+            });
 
             if (!response.ok) {
               throw new Error(`API Error: ${response.status}`);
@@ -272,7 +294,7 @@ export default function FilterProductByCategoryes() {
         setTotalPages(pages);
         setCurrentPage(page);
       } catch (error) {
-        if (cancelled) return;
+        if (cancelled || error.name === "AbortError") return;
 
         console.error("Category Products Error:", error);
         setProducts([]);
@@ -289,6 +311,7 @@ export default function FilterProductByCategoryes() {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [location.search, location.pathname]);
 
@@ -436,11 +459,7 @@ export default function FilterProductByCategoryes() {
   };
 
   const isProductWishlisted = (productId) =>
-    wishlistItems.some(
-      (item) =>
-        String(item?.product_id || item?._id || item?.id) ===
-        String(productId)
-    );
+    wishlistProductIds.has(String(productId));
 
   const handleWishlist = (event, item) => {
     event.stopPropagation();

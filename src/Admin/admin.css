@@ -1591,3 +1591,385 @@
   }
 
 }
+
+/* =========================================================
+   ADMIN LAYOUT + RESPONSIVE SIDEBAR OVERRIDES
+   Existing dashboard, orders and page styles above are preserved.
+========================================================= */
+.adm-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: #f4f6fb;
+  overflow-x: clip;
+}
+
+.adm-container {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.adm-sidebar {
+  flex: 0 0 240px;
+  width: 240px;
+  min-height: 100vh;
+  padding: 20px 14px;
+  box-sizing: border-box;
+  background: #fff;
+  border-right: 1px solid #e9edf4;
+}
+
+.adm-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  margin-bottom: 22px;
+  padding: 8px;
+}
+
+.adm-logo img {
+  display: block;
+  width: 100%;
+  max-width: 175px;
+  max-height: 62px;
+  object-fit: contain;
+}
+
+.adm-sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-sidebar ul li {
+  width: 100%;
+  min-width: 0;
+}
+
+.adm-sidebar ul li a,
+.adm-sidebar .adm-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #555;
+  text-decoration: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.adm-sidebar ul li a svg,
+.adm-sidebar .adm-logout svg {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.adm-sidebar ul li a span,
+.adm-sidebar .adm-logout span {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.adm-sidebar ul li a:hover,
+.adm-sidebar .adm-logout:hover {
+  background: rgba(165, 70, 134, .10);
+  color: #a54686;
+}
+
+.adm-sidebar ul li a.active {
+  background: #a54686;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(165, 70, 134, .2);
+}
+
+.adm-sidebar .adm-logout {
+  color: #dc3545;
+}
+
+.adm-sidebar .adm-logout:hover {
+  background: #fff0f1;
+  color: #c82333;
+}
+
+.adm-main {
+  flex: 1 1 auto;
+  width: calc(100% - 240px);
+  min-width: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+@media (max-width: 992px) {
+  .adm-container {
+    flex-direction: column;
+  }
+  .adm-sidebar {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: auto;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid #e9edf4;
+  }
+  .adm-logo {
+    display: none;
+  }
+  .adm-sidebar ul {
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 7px;
+    scrollbar-width: thin;
+  }
+  .adm-sidebar ul li {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    width: auto;
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+  .adm-main {
+    width: 100%;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-sidebar {
+    padding: 8px 10px;
+  }
+  .adm-sidebar ul {
+    gap: 6px;
+  }
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    min-height: 39px;
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .adm-sidebar ul li a svg,
+  .adm-sidebar .adm-logout svg {
+    flex-basis: 18px;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+  .adm-sidebar ul li a span,
+  .adm-sidebar .adm-logout span {
+    font-size: 12px;
+  }
+  .adm-main {
+    padding: 12px;
+  }
+}
+
+/* ===== COMPACT ADMIN SIDEBAR: keep every menu item visible together ===== */
+.adm-sidebar {
+  flex: 0 0 220px;
+  width: 220px;
+  min-height: 100vh;
+  padding: 12px 12px;
+}
+
+.adm-logo {
+  min-height: 48px;
+  height: 48px;
+  margin: 0 0 10px;
+  padding: 3px 8px;
+}
+
+.adm-logo img {
+  max-width: 150px;
+  max-height: 44px;
+}
+
+.adm-sidebar ul {
+  gap: 3px;
+}
+
+.adm-sidebar ul li a,
+.adm-sidebar .adm-logout {
+  min-height: 38px;
+  padding: 7px 11px;
+  gap: 9px;
+  border-radius: 7px;
+}
+
+.adm-sidebar ul li a svg,
+.adm-sidebar .adm-logout svg {
+  flex-basis: 18px;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.adm-sidebar ul li a span,
+.adm-sidebar .adm-logout span {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.adm-main {
+  width: calc(100% - 220px);
+}
+
+@media (max-width: 992px) {
+  .adm-sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 8px 10px;
+  }
+
+  .adm-sidebar ul {
+    gap: 5px;
+  }
+
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+
+  .adm-main {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-sidebar ul {
+    gap: 4px;
+  }
+
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    min-height: 34px;
+    padding: 6px 8px;
+  }
+}
+
+/* ===== Refined compact sidebar: subtle, professional interaction ===== */
+.adm-sidebar {
+  padding: 10px 10px;
+}
+
+.adm-logo {
+  height: 42px;
+  min-height: 42px;
+  margin: 0 0 7px;
+  padding: 2px 7px;
+}
+
+.adm-logo img {
+  max-width: 138px;
+  max-height: 38px;
+  object-fit: contain;
+}
+
+.adm-sidebar ul {
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+}
+
+.adm-sidebar ul li a,
+.adm-sidebar .adm-logout {
+  min-height: 33px;
+  padding: 6px 9px;
+  gap: 8px;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.adm-sidebar ul li a svg,
+.adm-sidebar .adm-logout svg {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  font-size: 16px;
+}
+
+.adm-sidebar ul li a span,
+.adm-sidebar .adm-logout span {
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 500;
+}
+
+.adm-sidebar ul li a:hover,
+.adm-sidebar .adm-logout:hover {
+  color: #a54686;
+  background: rgba(165, 70, 134, 0.07);
+  transform: none;
+  box-shadow: none;
+}
+
+.adm-sidebar ul li a.active {
+  color: #a54686;
+  background: rgba(165, 70, 134, 0.11);
+  box-shadow: inset 2px 0 0 #a54686;
+  font-weight: 600;
+}
+
+.adm-sidebar ul li a.active svg {
+  color: #a54686;
+}
+
+.adm-sidebar .adm-logout {
+  color: #dc4b4b;
+}
+
+.adm-sidebar .adm-logout:hover {
+  color: #c62828;
+  background: rgba(220, 75, 75, 0.08);
+}
+
+@media (max-width: 992px) {
+  .adm-sidebar {
+    padding: 7px 9px;
+  }
+  .adm-sidebar ul {
+    gap: 3px;
+  }
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    min-height: 32px;
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-sidebar ul li a,
+  .adm-sidebar .adm-logout {
+    min-height: 30px;
+    padding: 5px 7px;
+    gap: 6px;
+  }
+  .adm-sidebar ul li a span,
+  .adm-sidebar .adm-logout span {
+    font-size: 11px;
+  }
+}

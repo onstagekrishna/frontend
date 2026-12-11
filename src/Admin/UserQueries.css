@@ -1,0 +1,1525 @@
+/* =========================================
+
+   USER QUERIES - MAIN PAGE
+
+========================================= */
+
+
+
+.uq-page {
+
+  width: 100%;
+
+  min-width: 0;
+
+  padding-bottom: 20px;
+
+  box-sizing: border-box;
+
+}
+
+
+
+.uq-page * {
+
+  box-sizing: border-box;
+
+}
+
+
+
+/* =========================================
+
+   HEADER
+
+========================================= */
+
+
+
+.uq-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-bottom: 22px;
+
+  flex-wrap: wrap;
+
+}
+
+
+
+.uq-header h1 {
+
+  margin: 0;
+
+  font-size: 28px;
+
+  font-weight: 700;
+
+  color: #222;
+
+  letter-spacing: -0.5px;
+
+}
+
+
+
+.uq-header .adm-subtitle {
+
+  margin: 6px 0 0;
+
+  color: #888;
+
+  font-size: 13px;
+
+}
+
+
+
+.uq-header-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+}
+
+
+
+/* =========================================
+
+   SEARCH BOX
+
+========================================= */
+
+
+
+.uq-search-box {
+
+  width: 320px;
+
+  height: 44px;
+
+  border: 1px solid #e5e5e5;
+
+  border-radius: 9px;
+
+  background: #fff;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 14px;
+
+  transition: all 0.2s ease;
+
+}
+
+
+
+.uq-search-box:focus-within {
+
+  border-color: #3a182f;
+
+  box-shadow: 0 0 0 3px rgba(58, 24, 47, 0.06);
+
+}
+
+
+
+.uq-search-box svg {
+
+  color: #999;
+
+  font-size: 14px;
+
+  flex-shrink: 0;
+
+}
+
+
+
+.uq-search-box input {
+
+  width: 100%;
+
+  height: 100%;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  font-size: 13px;
+
+  color: #333;
+
+  font-family: inherit;
+
+}
+
+
+
+.uq-search-box input::placeholder {
+
+  color: #aaa;
+
+}
+
+
+
+/* =========================================
+
+   REFRESH BUTTON
+
+========================================= */
+
+
+
+.uq-refresh-btn {
+
+  height: 44px;
+
+  padding: 0 16px;
+
+  border: 1px solid #e5e5e5;
+
+  border-radius: 9px;
+
+  background: #fff;
+
+  color: #3a182f;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  white-space: nowrap;
+
+}
+
+
+
+.uq-refresh-btn:hover {
+
+  background: #3a182f;
+
+  border-color: #3a182f;
+
+  color: #fff;
+
+}
+
+
+
+.uq-refresh-btn:disabled {
+
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+}
+
+
+
+.uq-spin {
+
+  animation: uqSpin 1s linear infinite;
+
+}
+
+
+
+@keyframes uqSpin {
+
+  to {
+
+    transform: rotate(360deg);
+
+  }
+
+}
+
+
+
+/* =========================================
+
+   ACTIVE / RESOLVED TABS
+
+========================================= */
+
+
+
+.uq-tabs {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 20px;
+
+}
+
+
+
+.uq-tabs button {
+
+  border: 1px solid #e9e2e7;
+
+  background: #fff;
+
+  color: #555;
+
+  padding: 10px 17px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  transition: all 0.2s ease;
+
+}
+
+
+
+.uq-tabs button:hover {
+
+  border-color: #3a182f;
+
+  color: #3a182f;
+
+}
+
+
+
+.uq-tabs button span {
+
+  background: #f1edf0;
+
+  color: #3a182f;
+
+  min-width: 21px;
+
+  height: 21px;
+
+  padding: 0 5px;
+
+  border-radius: 20px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 11px;
+
+}
+
+
+
+.uq-tabs button.active {
+
+  background: #3a182f;
+
+  color: #fff;
+
+  border-color: #3a182f;
+
+}
+
+
+
+.uq-tabs button.active span {
+
+  background: #fff;
+
+  color: #3a182f;
+
+}
+
+
+
+/* =========================================
+
+   TABLE WRAPPER
+
+========================================= */
+
+
+
+.uq-table-wrapper {
+
+  width: 100%;
+
+  background: #fff;
+
+  border: 1px solid #eaeaea;
+
+  border-radius: 12px;
+
+  overflow: hidden;
+
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
+
+}
+
+
+
+/* =========================================
+
+   TABLE
+
+========================================= */
+
+
+
+.uq-table {
+
+  width: 100%;
+
+  min-width: 950px;
+
+  border-collapse: collapse;
+
+  text-align: left;
+
+  background: #fff;
+
+}
+
+
+
+/* Table Head */
+
+
+
+.uq-table thead {
+
+  background: #f8f6f8;
+
+}
+
+
+
+.uq-table th {
+
+  padding: 16px 18px;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  color: #3a182f;
+
+  white-space: nowrap;
+
+  border-bottom: 1px solid #eaeaea;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.3px;
+
+}
+
+
+
+/* Table Body */
+
+
+
+.uq-table td {
+
+  padding: 15px 18px;
+
+  font-size: 12px;
+
+  color: #555;
+
+  border-bottom: 1px solid #f0f0f0;
+
+  vertical-align: middle;
+
+}
+
+
+
+.uq-table tbody tr {
+
+  transition: background 0.2s ease;
+
+}
+
+
+
+.uq-table tbody tr:hover {
+
+  background: #fcfafc;
+
+}
+
+
+
+.uq-table tbody tr:last-child td {
+
+  border-bottom: none;
+
+}
+
+
+
+/* =========================================
+
+   SERIAL NUMBER
+
+========================================= */
+
+
+
+.uq-number {
+
+  width: 55px;
+
+  color: #999 !important;
+
+  font-weight: 600;
+
+  font-size: 12px;
+
+}
+
+
+
+/* =========================================
+
+   CUSTOMER INFORMATION
+
+========================================= */
+
+
+
+.uq-customer {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 155px;
+
+}
+
+
+
+.uq-avatar {
+
+  width: 36px;
+
+  height: 36px;
+
+  min-width: 36px;
+
+  border-radius: 50%;
+
+  background: #f4eef3;
+
+  color: #3a182f;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 14px;
+
+}
+
+
+
+.uq-customer strong {
+
+  display: block;
+
+  font-size: 12px;
+
+  color: #222;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+
+}
+
+
+
+.uq-customer small {
+
+  display: block;
+
+  margin-top: 4px;
+
+  color: #999;
+
+  font-size: 10px;
+
+}
+
+
+
+/* =========================================
+
+   MESSAGE COLUMN
+
+========================================= */
+
+
+
+.uq-message-text {
+
+  max-width: 340px;
+
+  min-width: 180px;
+
+  color: #666;
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+  overflow: hidden;
+
+  display: -webkit-box;
+
+  -webkit-line-clamp: 2;
+
+  -webkit-box-orient: vertical;
+
+  word-break: break-word;
+
+}
+
+
+
+/* =========================================
+
+   DATE & TIME COLUMN
+
+========================================= */
+
+
+
+.uq-date {
+
+  min-width: 165px;
+
+  white-space: nowrap;
+
+  font-size: 12px !important;
+
+  color: #555 !important;
+
+}
+
+
+
+.uq-date svg {
+
+  color: #3a182f;
+
+  margin-right: 7px;
+
+  font-size: 11px;
+
+  vertical-align: middle;
+
+}
+
+
+
+/* =========================================
+
+   STATUS BADGES
+
+========================================= */
+
+
+
+.uq-status-active,
+
+.uq-status-resolved {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 7px 11px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+}
+
+
+
+.uq-status-active {
+
+  background: #eafaf0;
+
+  color: #168344;
+
+}
+
+
+
+.uq-status-dot {
+
+  width: 7px;
+
+  height: 7px;
+
+  background: #16a34a;
+
+  border-radius: 50%;
+
+}
+
+
+
+.uq-status-resolved {
+
+  background: #fff5e6;
+
+  color: #b87510;
+
+}
+
+
+
+/* =========================================
+
+   ACTION BUTTONS
+
+========================================= */
+
+
+
+.uq-action-heading {
+
+  text-align: center;
+
+}
+
+
+
+.uq-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  white-space: nowrap;
+
+}
+
+
+
+.uq-actions button {
+
+  width: 33px;
+
+  height: 33px;
+
+  min-width: 33px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+}
+
+
+
+.uq-actions button:disabled {
+
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+}
+
+
+
+/* View Button */
+
+
+
+.uq-view-btn {
+
+  background: #eef4ff;
+
+  color: #3475d1;
+
+}
+
+
+
+.uq-view-btn:hover {
+
+  background: #3475d1;
+
+  color: #fff;
+
+}
+
+
+
+/* Resolve Button */
+
+
+
+.uq-resolve-btn {
+
+  background: #e8fff0;
+
+  color: #0f8a3a;
+
+}
+
+
+
+.uq-resolve-btn:hover {
+
+  background: #0f8a3a;
+
+  color: #fff;
+
+}
+
+
+
+/* Delete Button */
+
+
+
+.uq-delete-btn {
+
+  background: #fff0f0;
+
+  color: #e04444;
+
+}
+
+
+
+.uq-delete-btn:hover {
+
+  background: #e04444;
+
+  color: #fff;
+
+}
+
+
+
+/* =========================================
+
+   TABLE FOOTER
+
+========================================= */
+
+
+
+.uq-table-footer {
+
+  padding: 13px 17px;
+
+  border-top: 1px solid #eee;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  font-size: 12px;
+
+  color: #888;
+
+  background: #fff;
+
+}
+
+
+
+.uq-table-footer strong {
+
+  color: #3a182f;
+
+  font-weight: 700;
+
+}
+
+
+
+/* =========================================
+
+   EMPTY / LOADING STATE
+
+========================================= */
+
+
+
+.uq-state-box {
+
+  background: #fff;
+
+  border: 1px dashed #ddd;
+
+  border-radius: 12px;
+
+  padding: 45px 20px;
+
+  text-align: center;
+
+  color: #777;
+
+  font-size: 14px;
+
+}
+
+
+
+.uq-state-box > svg {
+
+  font-size: 30px;
+
+  color: #b9a9b4;
+
+  margin-bottom: 10px;
+
+}
+
+
+
+.uq-state-box h3 {
+
+  margin: 5px 0;
+
+  font-size: 17px;
+
+  color: #333;
+
+}
+
+
+
+.uq-state-box p {
+
+  margin: 5px 0 0;
+
+  color: #888;
+
+  font-size: 13px;
+
+}
+
+
+
+/* =========================================
+
+   VIEW QUERY SWEETALERT POPUP
+
+========================================= */
+
+
+
+.uq-view-details {
+
+  text-align: left;
+
+  margin-top: 10px;
+
+}
+
+
+
+.uq-view-row {
+
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #eee;
+
+}
+
+
+
+.uq-view-row strong {
+
+  display: block;
+
+  color: #3a182f;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  margin-bottom: 6px;
+
+}
+
+
+
+.uq-view-row p {
+
+  margin: 0;
+
+  color: #555;
+
+  font-size: 13px;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+
+.uq-view-message {
+
+  background: #faf8fa;
+
+  border-radius: 8px;
+
+  border: none;
+
+  margin-top: 10px;
+
+}
+
+
+
+.uq-view-message p {
+
+  white-space: pre-wrap;
+
+}
+
+
+
+/* =========================================
+
+   SWEETALERT CUSTOMIZATION
+
+========================================= */
+
+
+
+.swal2-popup {
+
+  border-radius: 14px !important;
+
+  font-family: inherit;
+
+}
+
+
+
+.swal2-title {
+
+  color: #252525 !important;
+
+  font-size: 22px !important;
+
+}
+
+
+
+.swal2-html-container {
+
+  color: #555 !important;
+
+  font-size: 13px !important;
+
+}
+
+
+
+.swal2-confirm,
+
+.swal2-cancel {
+
+  border-radius: 7px !important;
+
+  font-size: 13px !important;
+
+  font-weight: 600 !important;
+
+  padding: 10px 20px !important;
+
+}
+
+
+
+/* =========================================
+
+   RESPONSIVE - TABLET
+
+========================================= */
+
+
+
+@media (max-width: 992px) {
+
+  .uq-header {
+
+    align-items: flex-start;
+
+  }
+
+
+
+  .uq-header-actions {
+
+    width: 100%;
+
+  }
+
+
+
+  .uq-search-box {
+
+    flex: 1;
+
+    width: auto;
+
+  }
+
+
+
+  .uq-table-wrapper {
+
+    overflow-x: auto;
+
+    -webkit-overflow-scrolling: touch;
+
+  }
+
+
+
+  .uq-table {
+
+    min-width: 950px;
+
+  }
+
+}
+
+
+
+/* =========================================
+
+   RESPONSIVE - MOBILE
+
+========================================= */
+
+
+
+@media (max-width: 576px) {
+
+  .uq-page {
+
+    padding-bottom: 15px;
+
+  }
+
+
+
+  .uq-header {
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 14px;
+
+    margin-bottom: 18px;
+
+  }
+
+
+
+  .uq-header h1 {
+
+    font-size: 23px;
+
+  }
+
+
+
+  .uq-header-actions {
+
+    width: 100%;
+
+    flex-wrap: wrap;
+
+  }
+
+
+
+  .uq-search-box {
+
+    width: 100%;
+
+    flex: 1 1 100%;
+
+  }
+
+
+
+  .uq-refresh-btn {
+
+    width: 100%;
+
+    justify-content: center;
+
+  }
+
+
+
+  .uq-tabs {
+
+    width: 100%;
+
+    gap: 8px;
+
+    margin-bottom: 15px;
+
+  }
+
+
+
+  .uq-tabs button {
+
+    flex: 1;
+
+    padding: 10px 8px;
+
+    font-size: 12px;
+
+  }
+
+
+
+  .uq-table {
+
+    min-width: 950px;
+
+  }
+
+
+
+  .uq-table th {
+
+    padding: 13px 14px;
+
+    font-size: 11px;
+
+  }
+
+
+
+  .uq-table td {
+
+    padding: 13px 14px;
+
+  }
+
+
+
+  .uq-table-footer {
+
+    padding: 12px;
+
+    font-size: 11px;
+
+    flex-wrap: wrap;
+
+  }
+
+
+
+  .uq-state-box {
+
+    padding: 35px 15px;
+
+  }
+
+}
+
+
+
+/* =========================================
+
+   USER QUERIES CSS END
+
+========================================= */
+
+bus jo popup aarha hai view quaries wala use chota kerdo aur all resposnive
+
+
+/* =========================================
+   RESPONSIVE OVERRIDES & COMPACT VIEW POPUP
+   ========================================= */
+
+/* Keep wide tables usable on every screen size */
+.uq-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.uq-table {
+  min-width: 950px;
+}
+
+/* Compact and responsive View Query popup */
+.swal2-container .swal2-popup {
+  width: min(92vw, 460px) !important;
+  max-width: 460px !important;
+  max-height: 88vh;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+
+.swal2-container .swal2-title {
+  margin: 0 0 8px !important;
+  font-size: 19px !important;
+  line-height: 1.3;
+}
+
+.swal2-container .swal2-html-container {
+  width: 100%;
+  max-height: 58vh;
+  margin: 8px 0 0 !important;
+  padding: 0 2px 2px !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.uq-view-details {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.uq-view-row {
+  padding: 9px 11px;
+}
+
+.uq-view-row strong {
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+
+.uq-view-row p {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.uq-view-message {
+  margin-top: 7px;
+  padding: 10px 11px;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .uq-page {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .uq-header {
+    align-items: flex-start;
+  }
+
+  .uq-header-actions {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .uq-search-box {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  .uq-table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .uq-page {
+    padding-bottom: 15px;
+  }
+
+  .uq-header {
+    width: 100%;
+    gap: 12px;
+  }
+
+  .uq-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .uq-search-box,
+  .uq-refresh-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .uq-tabs {
+    width: 100%;
+  }
+
+  .uq-table-wrapper {
+    border-radius: 9px;
+  }
+
+  .uq-table {
+    min-width: 900px;
+  }
+
+  .uq-table-footer {
+    align-items: flex-start;
+  }
+
+  .swal2-container .swal2-popup {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 90vh;
+    padding: 15px 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .swal2-container .swal2-title {
+    font-size: 17px !important;
+  }
+
+  .swal2-container .swal2-html-container {
+    max-height: 62vh;
+    font-size: 12px !important;
+  }
+
+  .uq-view-row {
+    padding: 8px 9px;
+  }
+
+  .uq-view-row p {
+    font-size: 12px;
+  }
+
+  .swal2-container .swal2-actions {
+    margin-top: 12px !important;
+  }
+
+  .swal2-container .swal2-confirm,
+  .swal2-container .swal2-cancel {
+    padding: 9px 17px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .uq-header h1 {
+    font-size: 21px;
+  }
+
+  .uq-tabs button {
+    padding: 9px 6px;
+    font-size: 11px;
+  }
+
+  .swal2-container .swal2-popup {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    padding: 13px 10px !important;
+  }
+}
