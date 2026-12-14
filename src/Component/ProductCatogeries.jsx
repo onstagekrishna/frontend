@@ -2,7 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
-import "./Style.css";
+import "./style.css";
 import "./ProductCatogeries.css";
 
 const categories = [
