@@ -1,21 +1,12 @@
 import { useLocation, useParams, Link } from "react-router-dom";
-
-import { FaCartPlus, FaStar } from "react-icons/fa";
-
+import { FaCartPlus, FaStar, FaShareAlt } from "react-icons/fa";
 import { IoIosHeart, IoIosHeartEmpty } from "react-icons/io";
-
 import { useState, useEffect } from "react";
-
 import { useDispatch, useSelector } from "react-redux";
-
 import axios from "axios";
-
 import Toast from "./Toast";
-
 import { addToCart } from "../Redux/Slices/CartSlice";
-
 import { addToWishlist, removeFromWishlist, } from "../Redux/Slices/WishlistSlice";
-
 import LoadingIcon from "./LoadingIcon";
 import RecentlyViewed from "./RecentlyViewed";
 import "./ProductDetails.css";
@@ -88,13 +79,11 @@ export default function ProductDetails() {
       lastName: "",
       phone: "",
       email: "",
-      message: `Please share the latest price and availability for ${
-        selectedProduct?.Product_Name || "this product"
-      }${
-        selectedProduct?.Model_number
+      message: `Please share the latest price and availability for ${selectedProduct?.Product_Name || "this product"
+        }${selectedProduct?.Model_number
           ? ` (Model: ${selectedProduct.Model_number})`
           : ""
-      }.`,
+        }.`,
     });
 
     setShowPriceModal(true);
@@ -165,7 +154,7 @@ export default function ProductDetails() {
               "",
               "CUSTOMER MESSAGE",
               priceForm.message.trim() ||
-                "Please share the latest price and availability.",
+              "Please share the latest price and availability.",
             ].join("\n"),
           }),
         }
@@ -224,29 +213,57 @@ export default function ProductDetails() {
 
   };
 
+  const handleProductShare = async () => {
+    const productName = productDetails?.Product_Name || "Onstage Product";
+    const shareUrl = window.location.href;
+    const shareData = {
+      title: productName,
+      text: `Check out ${productName} on Onstage!`,
+      url: shareUrl,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setToastMsg("Product link copied successfully!");
+        setShowToast(true);
+      } else {
+        window.prompt("Copy product link:", shareUrl);
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        console.error("Product sharing failed:", error);
+        setToastMsg("Unable to share product. Please try again.");
+        setShowToast(true);
+      }
+    }
+  };
+
 
 
   const getProductId = (item) => item?.product_id || item?._id || item?.id;
 
   const slugify = (text) => {
 
-  return text
+    return text
 
-    ?.toString()
+      ?.toString()
 
-    .toLowerCase()
+      .toLowerCase()
 
-    .trim()
+      .trim()
 
-    .replace(/&/g, "and")
+      .replace(/&/g, "and")
 
-    .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/[^a-z0-9\s-]/g, "")
 
-    .replace(/\s+/g, "-")
+      .replace(/\s+/g, "-")
 
-    .replace(/-+/g, "-");
+      .replace(/-+/g, "-");
 
-}
+  }
 
 
 
@@ -880,45 +897,48 @@ export default function ProductDetails() {
 
   ].filter(validImage);
 
+  const categoryName = String(productDetails.Product_Category || "")
+    .toLowerCase()
+    .includes("guitar")
+    ? "Guitars"
+    : productDetails.Product_Category;
 
+  const subcategoryName =
+    productDetails.Product_Subcategory || productDetails.Product_Category;
 
 
   return (
 
     <>
 
-      <div className="pro-breadcrumb product-shared-container">
+      <nav className="pro-breadcrumb product-shared-container" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
 
-        {productDetails.Product_Category && (
+        {categoryName && (
           <>
-            {" / "}
-            <Link
-              to={`/category?type=${encodeURIComponent(productDetails.Product_Category)}&page=1`}
-            >
-              {productDetails.Product_Category}
+            <span className="breadcrumb-separator">/</span>
+            <Link to={`/category?type=${encodeURIComponent(categoryName)}&page=1`}>
+              {categoryName}
             </Link>
           </>
         )}
 
-        {productDetails.Product_Subcategory && (
+        {subcategoryName && (
           <>
-            {" / "}
+            <span className="breadcrumb-separator">/</span>
             <Link
-              to={`/category?type=${encodeURIComponent(productDetails.Product_Category || "")}&subCategory=${encodeURIComponent(productDetails.Product_Subcategory)}&page=1`}
+              to={`/category?type=${encodeURIComponent(subcategoryName)}&subCategory=${encodeURIComponent(subcategoryName)}&page=1`}
             >
-              {productDetails.Product_Subcategory}
+              {subcategoryName}
             </Link>
           </>
         )}
 
-        {" / "}
-        <span className="active-breadcrumb">
-          {productDetails.Product_Name || "Product Details"}
+        <span className="breadcrumb-separator">/</span>
+        <span className="active-breadcrumb" aria-current="page">
+          {productDetails.Model_number || productDetails.Product_Name}
         </span>
-      </div>
-
-
+      </nav>
 
       <div className="pro-container product-shared-container">
 
@@ -966,7 +986,18 @@ export default function ProductDetails() {
 
         <div className="pro-right">
 
-          <h4 className="pro-brand">{productDetails.Brand_Name}</h4>
+          <div className="pro-brand-row">
+            <h4 className="pro-brand">{productDetails.Brand_Name}</h4>
+            <button
+              type="button"
+              className="pro-share-btn"
+              onClick={handleProductShare}
+              aria-label={`Share ${productDetails?.Product_Name || "product"}`}
+              title="Share product"
+            >
+              <FaShareAlt aria-hidden="true" />
+            </button>
+          </div>
 
 
 
@@ -1346,13 +1377,13 @@ export default function ProductDetails() {
 
 
                       <div className="ecom-price-box">
-                          {Number(item.MRP || 0) <= 0 ? (
-                            <span className="ecom-price price-on-request-card">Get Latest Price</span>
-                          ) : (
-                            <span className="ecom-price">
-                              MRP ₹{Math.round(Number(item.MRP || 0)).toLocaleString("en-IN")}
-                            </span>
-                          )}
+                        {Number(item.MRP || 0) <= 0 ? (
+                          <span className="ecom-price price-on-request-card">Get Latest Price</span>
+                        ) : (
+                          <span className="ecom-price">
+                            MRP ₹{Math.round(Number(item.MRP || 0)).toLocaleString("en-IN")}
+                          </span>
+                        )}
 
 
 
@@ -1438,60 +1469,60 @@ export default function ProductDetails() {
               </p>
 
               <form onSubmit={submitPriceRequest}>
-              <div className="price-enquiry-row">
+                <div className="price-enquiry-row">
+                  <input
+                    type="text"
+                    name="firstName"
+                    placeholder="First Name *"
+                    value={priceForm.firstName}
+                    onChange={handlePriceFormChange}
+                    autoComplete="given-name"
+                    required
+                  />
+
+                  <input
+                    type="text"
+                    name="lastName"
+                    placeholder="Last Name *"
+                    value={priceForm.lastName}
+                    onChange={handlePriceFormChange}
+                    autoComplete="family-name"
+                    required
+                  />
+                </div>
+
                 <input
-                  type="text"
-                  name="firstName"
-                  placeholder="First Name *"
-                  value={priceForm.firstName}
+                  type="tel"
+                  name="phone"
+                  placeholder="Mobile Number"
+                  value={priceForm.phone}
                   onChange={handlePriceFormChange}
-                  autoComplete="given-name"
-                  required
+                  autoComplete="tel"
                 />
 
                 <input
-                  type="text"
-                  name="lastName"
-                  placeholder="Last Name *"
-                  value={priceForm.lastName}
+                  type="email"
+                  name="email"
+                  placeholder="Email Address"
+                  value={priceForm.email}
                   onChange={handlePriceFormChange}
-                  autoComplete="family-name"
-                  required
+                  autoComplete="email"
                 />
-              </div>
 
-              <input
-                type="tel"
-                name="phone"
-                placeholder="Mobile Number"
-                value={priceForm.phone}
-                onChange={handlePriceFormChange}
-                autoComplete="tel"
-              />
+                <p className="price-enquiry-note">
+                  Please provide either your mobile number or email address.
+                </p>
 
-              <input
-                type="email"
-                name="email"
-                placeholder="Email Address"
-                value={priceForm.email}
-                onChange={handlePriceFormChange}
-                autoComplete="email"
-              />
+                <textarea
+                  name="message"
+                  rows="4"
+                  placeholder="Your message"
+                  value={priceForm.message}
+                  onChange={handlePriceFormChange}
+                />
 
-              <p className="price-enquiry-note">
-                Please provide either your mobile number or email address.
-              </p>
-
-              <textarea
-                name="message"
-                rows="4"
-                placeholder="Your message"
-                value={priceForm.message}
-                onChange={handlePriceFormChange}
-              />
-
-                  <button type="submit" disabled={priceSubmitting}>
-                    {priceSubmitting ? "Submitting..." : "Submit Enquiry"}
+                <button type="submit" disabled={priceSubmitting}>
+                  {priceSubmitting ? "Submitting..." : "Submit Enquiry"}
                 </button>
               </form>
             </>
